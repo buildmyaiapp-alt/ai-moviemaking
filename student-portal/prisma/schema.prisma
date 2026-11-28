@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite has no native enum type, so these are plain strings in the dev db.
+// JourneyStage:         TOKEN_PAID | QUALIFICATION_SCHEDULED | QUALIFICATION_DONE
+//                       | FULL_PAID | TRAINING | COMPLETED | DROPPED
+// QualificationResult:  PENDING | PASSED | FAILED
+// AdminRole:            OWNER | TRAINER
+
+model Admin {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String    @default("TRAINER")
+  createdAt    DateTime  @default(now())
+
+  trainerOfBatches Batch[]   @relation("BatchTrainer")
+  progressEntries  Progress[]
+}
+
+model Batch {
+  id        String   @id @default(cuid())
+  name      String
+  startDate DateTime
+  endDate   DateTime?
+  classDays String // e.g. "Saturday, Sunday"
+  classTime String // e.g. "11:00 AM - 1:00 PM IST"
+  whatsappGroupLink String?
+  trainerId String?
+  trainer   Admin?   @relation("BatchTrainer", fields: [trainerId], references: [id])
+  createdAt DateTime @default(now())
+
+  students Student[]
+  sessions Session[]
+}
+
+model Student {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String   @unique
+  email     String?
+  stage     String @default("TOKEN_PAID")
+
+  tokenPaidAt       DateTime?
+  tokenAmount       Int       @default(999)
+  qualificationCallAt DateTime?
+  qualificationResult String @default("PENDING")
+  qualificationNotes  String?
+  fullPaidAt        DateTime?
+  fullAmount        Int?
+
+  batchId String?
+  batch   Batch?  @relation(fields: [batchId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payments   Payment[]
+  progress   Progress[]
+  otpCodes   OtpCode[]
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  amount    Int
+  label     String // "Token" | "Full Course" | etc.
+  paidAt    DateTime @default(now())
+  reference String? // razorpay/bank reference
+}
+
+model Session {
+  id          String   @id @default(cuid())
+  batchId     String
+  batch       Batch    @relation(fields: [batchId], references: [id])
+  title       String
+  scheduledAt DateTime
+  zoomLink    String?
+  recordingUrl String?
+  recordingPasscode String?
+  createdAt   DateTime @default(now())
+}
+
+model Progress {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  recordedById String?
+  recordedBy   Admin?  @relation(fields: [recordedById], references: [id])
+  title     String // e.g. "Week 1: App idea + UI"
+  score     Int? // optional 0-100
+  notes     String?
+  createdAt DateTime @default(now())
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  code      String
+  expiresAt DateTime
+  consumedAt DateTime?
+  createdAt DateTime @default(now())
+}

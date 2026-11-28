@@ -1,0 +1,84 @@
+import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const passwordHash = await bcrypt.hash("changeme123", 10);
+
+  const owner = await prisma.admin.upsert({
+    where: { email: "palashrajak21@gmail.com" },
+    update: {},
+    create: {
+      name: "Palash",
+      email: "palashrajak21@gmail.com",
+      passwordHash,
+      role: "OWNER",
+    },
+  });
+
+  const batch = await prisma.batch.upsert({
+    where: { id: "seed-batch-1" },
+    update: {},
+    create: {
+      id: "seed-batch-1",
+      name: "15 Nov 2026 batch",
+      startDate: new Date("2026-11-15"),
+      classDays: "Saturday, Sunday",
+      classTime: "11:00 AM - 1:00 PM IST",
+      trainerId: owner.id,
+    },
+  });
+
+  await prisma.session.upsert({
+    where: { id: "seed-session-1" },
+    update: {},
+    create: {
+      id: "seed-session-1",
+      batchId: batch.id,
+      title: "Session 1: Intro + App idea",
+      scheduledAt: new Date("2026-11-15T11:00:00+05:30"),
+      zoomLink: "https://zoom.us/j/example",
+    },
+  });
+
+  const student = await prisma.student.upsert({
+    where: { phone: "919999999999" },
+    update: {},
+    create: {
+      name: "Test Student",
+      phone: "919999999999",
+      stage: "TRAINING",
+      tokenPaidAt: new Date(),
+      qualificationResult: "PASSED",
+      fullPaidAt: new Date(),
+      fullAmount: 15000,
+      batchId: batch.id,
+    },
+  });
+
+  await prisma.progress.upsert({
+    where: { id: "seed-progress-1" },
+    update: {},
+    create: {
+      id: "seed-progress-1",
+      studentId: student.id,
+      recordedById: owner.id,
+      title: "Week 1: App idea + UI",
+      score: 80,
+      notes: "Good start, needs clearer wireframes.",
+    },
+  });
+
+  console.log("Seeded admin login: palashrajak21@gmail.com / changeme123");
+  console.log("Seeded test student phone: 9999999999 (OTP will print in server logs)");
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
