@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   LayoutDashboard,
   PlayCircle,
+  ClipboardCheck,
   Video,
   BarChart3,
   Layers,
@@ -12,6 +13,7 @@ import {
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Sessions", href: "/dashboard#upcoming-sessions", icon: PlayCircle },
+  { label: "Attendance", href: "/dashboard#attendance", icon: ClipboardCheck },
   { label: "Recordings", href: "/dashboard#recordings", icon: Video },
   { label: "Progress", href: "/dashboard#progress", icon: BarChart3 },
   { label: "Resources", href: "/dashboard#resources", icon: Layers },

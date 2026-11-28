@@ -3,13 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Users, GraduationCap, PlayCircle, Video, UserCog } from "lucide-react";
+import { Users, GraduationCap, PlayCircle, Video, ClipboardCheck, UserCog } from "lucide-react";
 
 const NAV_ITEMS = [
   { label: "Students", href: "/admin/dashboard", icon: Users },
   { label: "Batches", href: "/admin/batches", icon: GraduationCap },
   { label: "Sessions", href: "/admin/sessions", icon: PlayCircle },
   { label: "Recordings", href: "/admin/recordings", icon: Video },
+  { label: "Attendance", href: "/admin/attendance", icon: ClipboardCheck },
   { label: "Trainers", href: "/admin/trainers", icon: UserCog },
 ];
 

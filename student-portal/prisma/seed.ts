@@ -31,9 +31,10 @@ async function main() {
     },
   });
 
+  const classSessions: { id: string; classNumber: number }[] = [];
   for (let classNumber = 1; classNumber <= TOTAL_CLASSES; classNumber++) {
     const isFirst = classNumber === 1;
-    await prisma.session.upsert({
+    const classSession = await prisma.session.upsert({
       where: { batchId_classNumber: { batchId: batch.id, classNumber } },
       update: {},
       create: {
@@ -44,6 +45,7 @@ async function main() {
         zoomLink: isFirst ? "https://zoom.us/j/example" : null,
       },
     });
+    classSessions.push({ id: classSession.id, classNumber: classSession.classNumber });
   }
 
   const student = await prisma.student.upsert({
@@ -60,6 +62,20 @@ async function main() {
       batchId: batch.id,
     },
   });
+
+  const class1 = classSessions.find((s) => s.classNumber === 1);
+  if (class1) {
+    await prisma.attendance.upsert({
+      where: { studentId_sessionId: { studentId: student.id, sessionId: class1.id } },
+      update: {},
+      create: {
+        studentId: student.id,
+        sessionId: class1.id,
+        status: "PRESENT",
+        markedById: owner.id,
+      },
+    });
+  }
 
   await prisma.progress.upsert({
     where: { id: "seed-progress-1" },

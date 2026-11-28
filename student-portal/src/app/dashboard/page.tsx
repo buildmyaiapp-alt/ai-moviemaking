@@ -1,6 +1,15 @@
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { GraduationCap, Calendar, Clock, User, PlayCircle, Video, Folder } from "lucide-react";
+import {
+  GraduationCap,
+  Calendar,
+  Clock,
+  User,
+  PlayCircle,
+  Video,
+  Folder,
+  ClipboardCheck,
+} from "lucide-react";
 import { getStudentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Sidebar from "./sidebar";
@@ -36,6 +45,7 @@ export default async function DashboardPage({
     batch: { include: { trainer: true, sessions: { orderBy: { classNumber: "asc" as const } } } },
     progress: { orderBy: { createdAt: "desc" as const } },
     payments: { orderBy: { paidAt: "desc" as const } },
+    attendance: true,
   };
 
   const student = session
@@ -64,6 +74,8 @@ export default async function DashboardPage({
   const overallProgress = scored.length
     ? Math.round(scored.reduce((sum, p) => sum + (p.score ?? 0), 0) / scored.length)
     : 0;
+  const attendanceBySession = new Map(student.attendance.map((a) => [a.sessionId, a.status]));
+  const presentCount = student.attendance.filter((a) => a.status === "PRESENT").length;
 
   return (
     <div className="min-h-screen flex bg-black">
@@ -190,6 +202,49 @@ export default async function DashboardPage({
                   </li>
                 ))}
               </ul>
+            )}
+          </section>
+
+          <section
+            id="attendance"
+            className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <ClipboardCheck className="text-yellow-400" size={20} />
+                <h2 className="font-semibold">Attendance</h2>
+              </div>
+              {classes.length > 0 && (
+                <span className="text-xs bg-neutral-800 text-yellow-400 rounded-full px-2 py-1">
+                  {presentCount}/{classes.length} classes attended
+                </span>
+              )}
+            </div>
+            {classes.length === 0 ? (
+              <p className="text-sm text-neutral-400">No classes set up for your batch yet.</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                {classes.map((s) => {
+                  const status = attendanceBySession.get(s.id);
+                  const label =
+                    status === "PRESENT" ? "Present" : status === "ABSENT" ? "Absent" : "Not marked";
+                  const badgeClass =
+                    status === "PRESENT"
+                      ? "bg-green-500/20 text-green-400 border border-green-500/40"
+                      : status === "ABSENT"
+                        ? "bg-red-500/20 text-red-400 border border-red-500/40"
+                        : "bg-neutral-800 text-neutral-400 border border-neutral-700";
+                  return (
+                    <div
+                      key={s.id}
+                      className="border border-neutral-800 rounded-xl p-3 flex flex-col items-center gap-2 text-center"
+                    >
+                      <p className="text-xs text-neutral-400">Class {s.classNumber}</p>
+                      <span className={`text-xs rounded-full px-2 py-1 ${badgeClass}`}>{label}</span>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </section>
 
