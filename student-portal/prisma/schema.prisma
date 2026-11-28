@@ -81,12 +81,15 @@ model Session {
   id          String   @id @default(cuid())
   batchId     String
   batch       Batch    @relation(fields: [batchId], references: [id])
+  classNumber Int // 1-7, fixed class slot within the batch's curriculum
   title       String
-  scheduledAt DateTime
+  scheduledAt DateTime?
   zoomLink    String?
   recordingUrl String?
   recordingPasscode String?
   createdAt   DateTime @default(now())
+
+  @@unique([batchId, classNumber])
 }
 
 model Progress {

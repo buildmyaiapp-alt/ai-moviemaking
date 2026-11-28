@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { GraduationCap, Calendar, Clock, User, PlayCircle, Video } from "lucide-react";
+import { GraduationCap, Calendar, Clock, User, PlayCircle, Video, Folder } from "lucide-react";
 import { getStudentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Sidebar from "./sidebar";
@@ -33,7 +33,7 @@ export default async function DashboardPage({
   if (!session && !SKIP_LOGIN) redirect("/login");
 
   const include = {
-    batch: { include: { trainer: true, sessions: { orderBy: { scheduledAt: "asc" as const } } } },
+    batch: { include: { trainer: true, sessions: { orderBy: { classNumber: "asc" as const } } } },
     progress: { orderBy: { createdAt: "desc" as const } },
     payments: { orderBy: { paidAt: "desc" as const } },
   };
@@ -58,8 +58,8 @@ export default async function DashboardPage({
   }
 
   const now = new Date();
-  const upcoming = student.batch?.sessions.filter((s) => s.scheduledAt >= now) ?? [];
-  const past = student.batch?.sessions.filter((s) => s.scheduledAt < now) ?? [];
+  const classes = student.batch?.sessions ?? [];
+  const upcoming = classes.filter((s) => s.scheduledAt && s.scheduledAt >= now);
   const scored = student.progress.filter((p) => p.score !== null);
   const overallProgress = scored.length
     ? Math.round(scored.reduce((sum, p) => sum + (p.score ?? 0), 0) / scored.length)
@@ -157,94 +157,96 @@ export default async function DashboardPage({
             />
           </section>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <section
-              id="upcoming-sessions"
-              className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
-            >
-              <div className="flex items-center gap-2 mb-3">
-                <PlayCircle className="text-yellow-400" size={20} />
-                <h2 className="font-semibold">Upcoming Sessions</h2>
+          <section
+            id="upcoming-sessions"
+            className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <PlayCircle className="text-yellow-400" size={20} />
+              <h2 className="font-semibold">Upcoming Sessions</h2>
+            </div>
+            {upcoming.length === 0 ? (
+              <div className="flex flex-col items-center justify-center text-center py-8 border border-dashed border-neutral-800 rounded-xl">
+                <Calendar className="text-neutral-600 mb-2" size={28} />
+                <p className="text-sm text-neutral-400">No upcoming sessions scheduled yet.</p>
+                <p className="text-xs text-neutral-500">Check back soon for the next session.</p>
               </div>
-              {upcoming.length === 0 ? (
-                <div className="flex flex-col items-center justify-center text-center py-8 border border-dashed border-neutral-800 rounded-xl">
-                  <Calendar className="text-neutral-600 mb-2" size={28} />
-                  <p className="text-sm text-neutral-400">No upcoming sessions scheduled yet.</p>
-                  <p className="text-xs text-neutral-500">Check back soon for the next session.</p>
-                </div>
-              ) : (
-                <ul className="space-y-3">
-                  {upcoming.map((s) => (
-                    <li key={s.id} className="text-sm border border-neutral-800 rounded-xl p-3">
-                      <p className="font-medium">{s.title}</p>
-                      <p className="text-neutral-400">
-                        {s.scheduledAt.toLocaleString("en-IN", {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        })}
-                      </p>
-                      {s.zoomLink && (
-                        <a href={s.zoomLink} target="_blank" className="text-yellow-400 underline">
-                          Join on Zoom
-                        </a>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+            ) : (
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {upcoming.map((s) => (
+                  <li key={s.id} className="text-sm border border-neutral-800 rounded-xl p-3">
+                    <p className="font-medium">{s.title}</p>
+                    <p className="text-neutral-400">
+                      {s.scheduledAt?.toLocaleString("en-IN", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </p>
+                    {s.zoomLink && (
+                      <a href={s.zoomLink} target="_blank" className="text-yellow-400 underline">
+                        Join on Zoom
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-            <section
-              id="recordings"
-              className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
-            >
-              <div className="flex items-center gap-2 mb-3">
-                <Video className="text-yellow-400" size={20} />
-                <h2 className="font-semibold">Past Sessions & Recordings</h2>
-              </div>
-              {past.length === 0 ? (
-                <p className="text-sm text-neutral-400">No past sessions yet.</p>
-              ) : (
-                <ul className="space-y-3">
-                  {past.map((s) => (
-                    <li
-                      key={s.id}
-                      className="flex items-center gap-3 text-sm border border-neutral-800 rounded-xl p-3"
-                    >
-                      <div className="w-10 h-10 rounded-lg bg-yellow-400/10 border border-yellow-400/30 flex items-center justify-center shrink-0">
-                        <PlayCircle className="text-yellow-400" size={18} />
+          <section
+            id="recordings"
+            className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <Video className="text-yellow-400" size={20} />
+              <h2 className="font-semibold">Class Recordings</h2>
+            </div>
+            {classes.length === 0 ? (
+              <p className="text-sm text-neutral-400">
+                No classes set up for your batch yet.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {classes.map((s) => (
+                  <div
+                    key={s.id}
+                    className="border border-neutral-800 rounded-xl p-4 flex flex-col gap-2"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="w-9 h-9 rounded-lg bg-yellow-400/10 border border-yellow-400/30 flex items-center justify-center shrink-0">
+                        <Folder className="text-yellow-400" size={16} />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-medium truncate">{s.title}</p>
-                        <p className="text-neutral-400">
-                          {s.scheduledAt.toLocaleDateString("en-IN", { dateStyle: "medium" })}
-                        </p>
-                        {s.recordingUrl ? (
-                          <>
-                            <a
-                              href={s.recordingUrl}
-                              target="_blank"
-                              className="text-yellow-400 underline"
-                            >
-                              Watch recording
-                            </a>
-                            {s.recordingPasscode && (
-                              <span className="text-neutral-400">
-                                {" "}
-                                &middot; passcode: {s.recordingPasscode}
-                              </span>
-                            )}
-                          </>
-                        ) : (
-                          <span className="text-neutral-500">Recording not uploaded yet</span>
-                        )}
+                        <p className="text-xs text-neutral-400">Class {s.classNumber}</p>
+                        <p className="font-medium text-sm truncate">{s.title}</p>
                       </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </div>
+                    </div>
+                    <p className="text-xs text-neutral-400">
+                      {s.scheduledAt
+                        ? s.scheduledAt.toLocaleDateString("en-IN", { dateStyle: "medium" })
+                        : "Date not set yet"}
+                    </p>
+                    {s.recordingUrl ? (
+                      <a
+                        href={s.recordingUrl}
+                        target="_blank"
+                        className="text-yellow-400 underline text-sm inline-flex items-center gap-1"
+                      >
+                        <PlayCircle size={14} /> Watch recording
+                      </a>
+                    ) : (
+                      <span className="text-neutral-500 text-sm">Recording pending</span>
+                    )}
+                    {s.recordingPasscode && (
+                      <span className="text-xs text-neutral-400">
+                        Passcode: {s.recordingPasscode}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
 
           <section
             id="progress"

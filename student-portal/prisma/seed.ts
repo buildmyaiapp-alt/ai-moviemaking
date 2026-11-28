@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { TOTAL_CLASSES } from "../src/lib/curriculum";
 
 const prisma = new PrismaClient();
 
@@ -30,17 +31,20 @@ async function main() {
     },
   });
 
-  await prisma.session.upsert({
-    where: { id: "seed-session-1" },
-    update: {},
-    create: {
-      id: "seed-session-1",
-      batchId: batch.id,
-      title: "Session 1: Intro + App idea",
-      scheduledAt: new Date("2026-11-15T11:00:00+05:30"),
-      zoomLink: "https://zoom.us/j/example",
-    },
-  });
+  for (let classNumber = 1; classNumber <= TOTAL_CLASSES; classNumber++) {
+    const isFirst = classNumber === 1;
+    await prisma.session.upsert({
+      where: { batchId_classNumber: { batchId: batch.id, classNumber } },
+      update: {},
+      create: {
+        batchId: batch.id,
+        classNumber,
+        title: isFirst ? "Class 1: Intro + App idea" : `Class ${classNumber}`,
+        scheduledAt: isFirst ? new Date("2026-11-15T11:00:00+05:30") : null,
+        zoomLink: isFirst ? "https://zoom.us/j/example" : null,
+      },
+    });
+  }
 
   const student = await prisma.student.upsert({
     where: { phone: "919999999999" },

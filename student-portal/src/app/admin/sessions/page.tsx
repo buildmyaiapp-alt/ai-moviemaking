@@ -1,71 +1,99 @@
 import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
-import { updateSessionLinks } from "./actions";
-import NewSessionForm from "./new-session-form";
+import { updateSession } from "./actions";
 
 const inputClass =
   "border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400";
 const buttonClass =
   "bg-yellow-400 text-black rounded-md px-3 py-2 text-sm font-medium hover:bg-yellow-300";
 
+function toLocalInputValue(date: Date | null) {
+  if (!date) return "";
+  const offset = date.getTimezoneOffset();
+  const local = new Date(date.getTime() - offset * 60000);
+  return local.toISOString().slice(0, 16);
+}
+
 export default async function SessionsPage() {
   await requireAdmin();
 
-  const [sessions, batches] = await Promise.all([
-    prisma.session.findMany({ include: { batch: true }, orderBy: { scheduledAt: "desc" } }),
-    prisma.batch.findMany({ orderBy: { startDate: "desc" } }),
-  ]);
+  const batches = await prisma.batch.findMany({
+    include: { sessions: { orderBy: { classNumber: "asc" } } },
+    orderBy: { startDate: "desc" },
+  });
 
   return (
-    <main className="px-4 py-8 max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-yellow-400">Sessions</h1>
-        <NewSessionForm batches={batches} />
-      </div>
+    <main className="px-4 py-8 max-w-4xl mx-auto space-y-8">
+      <h1 className="text-2xl font-semibold text-yellow-400">Sessions</h1>
 
-      <div className="space-y-3">
-        {sessions.map((s) => (
-          <div
-            key={s.id}
-            className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-4 space-y-2"
-          >
-            <div className="flex items-center justify-between flex-wrap gap-1">
-              <p className="font-medium">{s.title}</p>
-              <span className="text-xs bg-neutral-800 text-yellow-400 rounded-full px-2 py-1">
-                {s.batch.name}
-              </span>
-            </div>
-            <p className="text-sm text-neutral-400">
-              {s.scheduledAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
-            </p>
-            <form action={updateSessionLinks} className="flex gap-2 flex-wrap items-center">
-              <input type="hidden" name="sessionId" value={s.id} />
-              <input
-                name="zoomLink"
-                placeholder="Zoom join link"
-                defaultValue={s.zoomLink ?? ""}
-                className={`flex-1 min-w-[200px] ${inputClass}`}
-              />
-              <input
-                name="recordingUrl"
-                placeholder="Zoom cloud recording link"
-                defaultValue={s.recordingUrl ?? ""}
-                className={`flex-1 min-w-[200px] ${inputClass}`}
-              />
-              <input
-                name="recordingPasscode"
-                placeholder="Passcode (optional)"
-                defaultValue={s.recordingPasscode ?? ""}
-                className={`w-40 ${inputClass}`}
-              />
-              <button className={buttonClass}>Save</button>
-            </form>
+      {batches.map((batch) => (
+        <section key={batch.id} className="space-y-3">
+          <h2 className="font-medium">{batch.name}</h2>
+          <div className="space-y-3">
+            {batch.sessions.map((s) => (
+              <div
+                key={s.id}
+                className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-4 space-y-2"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-xs bg-neutral-800 text-yellow-400 rounded-full px-2 py-1 shrink-0">
+                    Class {s.classNumber}
+                  </span>
+                  {s.scheduledAt && (
+                    <span className="text-sm text-neutral-400">
+                      {s.scheduledAt.toLocaleString("en-IN", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </span>
+                  )}
+                </div>
+                <form action={updateSession} className="space-y-2">
+                  <input type="hidden" name="sessionId" value={s.id} />
+                  <input
+                    name="title"
+                    defaultValue={s.title}
+                    placeholder="Class title"
+                    className={`w-full ${inputClass}`}
+                  />
+                  <div className="flex gap-2 flex-wrap items-center">
+                    <input
+                      name="scheduledAt"
+                      type="datetime-local"
+                      defaultValue={toLocalInputValue(s.scheduledAt)}
+                      className={inputClass}
+                    />
+                    <input
+                      name="zoomLink"
+                      placeholder="Zoom join link"
+                      defaultValue={s.zoomLink ?? ""}
+                      className={`flex-1 min-w-[180px] ${inputClass}`}
+                    />
+                  </div>
+                  <div className="flex gap-2 flex-wrap items-center">
+                    <input
+                      name="recordingUrl"
+                      placeholder="Zoom cloud recording link"
+                      defaultValue={s.recordingUrl ?? ""}
+                      className={`flex-1 min-w-[200px] ${inputClass}`}
+                    />
+                    <input
+                      name="recordingPasscode"
+                      placeholder="Passcode (optional)"
+                      defaultValue={s.recordingPasscode ?? ""}
+                      className={`w-40 ${inputClass}`}
+                    />
+                    <button className={buttonClass}>Save</button>
+                  </div>
+                </form>
+              </div>
+            ))}
           </div>
-        ))}
-        {sessions.length === 0 && (
-          <p className="text-sm text-neutral-400">No sessions yet — add one above.</p>
-        )}
-      </div>
+        </section>
+      ))}
+      {batches.length === 0 && (
+        <p className="text-sm text-neutral-400">No batches yet — create one from Batches.</p>
+      )}
     </main>
   );
 }

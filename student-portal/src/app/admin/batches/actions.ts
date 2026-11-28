@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
+import { TOTAL_CLASSES } from "@/lib/curriculum";
 
 export async function createBatch(formData: FormData) {
   await requireAdmin();
@@ -24,6 +25,12 @@ export async function createBatch(formData: FormData) {
       classTime,
       trainerId: trainerId || null,
       whatsappGroupLink: whatsappGroupLink || null,
+      sessions: {
+        create: Array.from({ length: TOTAL_CLASSES }, (_, i) => ({
+          classNumber: i + 1,
+          title: `Class ${i + 1}`,
+        })),
+      },
     },
   });
 
