@@ -11,8 +11,6 @@ export async function updateSession(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const scheduledAt = String(formData.get("scheduledAt") ?? "");
   const zoomLink = String(formData.get("zoomLink") ?? "");
-  const recordingUrl = String(formData.get("recordingUrl") ?? "");
-  const recordingPasscode = String(formData.get("recordingPasscode") ?? "");
 
   await prisma.session.update({
     where: { id: sessionId },
@@ -20,8 +18,6 @@ export async function updateSession(formData: FormData) {
       title: title || undefined,
       scheduledAt: scheduledAt ? new Date(scheduledAt) : null,
       zoomLink: zoomLink || null,
-      recordingUrl: recordingUrl || null,
-      recordingPasscode: recordingPasscode || null,
     },
   });
 

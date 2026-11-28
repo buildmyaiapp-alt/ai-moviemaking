@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
@@ -44,66 +45,46 @@ export default async function BatchDetailPage({
       </div>
 
       <section className="space-y-3">
-        <h2 className="font-medium text-yellow-400">Classes ({batch.sessions.length})</h2>
-        {batch.sessions.map((s) => (
-          <div
-            key={s.id}
-            className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-4 space-y-2"
-          >
-            <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between">
+          <h2 className="font-medium text-yellow-400">Classes ({batch.sessions.length})</h2>
+          <Link href="/admin/recordings" className="text-sm text-yellow-400 underline">
+            Add recordings →
+          </Link>
+        </div>
+        <div className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg divide-y divide-neutral-800">
+          {batch.sessions.map((s) => (
+            <form
+              key={s.id}
+              action={updateSession}
+              className="p-4 flex flex-col sm:flex-row sm:items-center gap-3"
+            >
+              <input type="hidden" name="sessionId" value={s.id} />
+              <input type="hidden" name="batchId" value={batch.id} />
               <span className="text-xs bg-neutral-800 text-yellow-400 rounded-full px-2 py-1 shrink-0">
                 Class {s.classNumber}
               </span>
-              {s.scheduledAt && (
-                <span className="text-sm text-neutral-400">
-                  {s.scheduledAt.toLocaleString("en-IN", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
-                </span>
-              )}
-            </div>
-            <form action={updateSession} className="space-y-2">
-              <input type="hidden" name="sessionId" value={s.id} />
-              <input type="hidden" name="batchId" value={batch.id} />
               <input
                 name="title"
                 defaultValue={s.title}
                 placeholder="Class title"
-                className={`w-full ${inputClass}`}
+                className={`sm:w-56 ${inputClass}`}
               />
-              <div className="flex gap-2 flex-wrap items-center">
-                <input
-                  name="scheduledAt"
-                  type="datetime-local"
-                  defaultValue={toLocalInputValue(s.scheduledAt)}
-                  className={inputClass}
-                />
-                <input
-                  name="zoomLink"
-                  placeholder="Zoom join link"
-                  defaultValue={s.zoomLink ?? ""}
-                  className={`flex-1 min-w-[180px] ${inputClass}`}
-                />
-              </div>
-              <div className="flex gap-2 flex-wrap items-center">
-                <input
-                  name="recordingUrl"
-                  placeholder="Zoom cloud recording link"
-                  defaultValue={s.recordingUrl ?? ""}
-                  className={`flex-1 min-w-[200px] ${inputClass}`}
-                />
-                <input
-                  name="recordingPasscode"
-                  placeholder="Passcode (optional)"
-                  defaultValue={s.recordingPasscode ?? ""}
-                  className={`w-40 ${inputClass}`}
-                />
-                <button className={buttonClass}>Save</button>
-              </div>
+              <input
+                name="scheduledAt"
+                type="datetime-local"
+                defaultValue={toLocalInputValue(s.scheduledAt)}
+                className={inputClass}
+              />
+              <input
+                name="zoomLink"
+                placeholder="Zoom join link"
+                defaultValue={s.zoomLink ?? ""}
+                className={`flex-1 min-w-[180px] ${inputClass}`}
+              />
+              <button className={buttonClass}>Save</button>
             </form>
-          </div>
-        ))}
+          ))}
+        </div>
       </section>
     </main>
   );
