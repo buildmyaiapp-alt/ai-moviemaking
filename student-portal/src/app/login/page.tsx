@@ -54,31 +54,31 @@ export default function StudentLoginPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-neutral-50 px-4">
-      <div className="w-full max-w-sm bg-white rounded-xl shadow p-6">
-        <h1 className="text-xl font-semibold mb-1">Student Login</h1>
-        <p className="text-sm text-neutral-500 mb-6">
+    <main className="min-h-screen flex items-center justify-center bg-black px-4">
+      <div className="w-full max-w-sm bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-6">
+        <h1 className="text-xl font-semibold mb-1 text-yellow-400">Student Login</h1>
+        <p className="text-sm text-neutral-400 mb-6">
           Login with the WhatsApp number you registered with.
         </p>
 
         {step === "phone" && (
           <form onSubmit={requestOtp} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-1">WhatsApp number</label>
+              <label className="block text-sm font-medium mb-1 text-neutral-200">WhatsApp number</label>
               <input
                 type="tel"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="98765 43210"
-                className="w-full border rounded-md px-3 py-2 text-sm"
+                className="w-full border border-neutral-700 bg-neutral-950 text-neutral-100 placeholder-neutral-500 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400"
               />
             </div>
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-red-400">{error}</p>}
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-black text-white rounded-md py-2 text-sm font-medium disabled:opacity-50"
+              className="w-full bg-yellow-400 text-black rounded-md py-2 text-sm font-medium hover:bg-yellow-300 disabled:opacity-50"
             >
               {loading ? "Sending..." : "Send code on WhatsApp"}
             </button>
@@ -87,9 +87,9 @@ export default function StudentLoginPage() {
 
         {step === "otp" && (
           <form onSubmit={verifyOtp} className="space-y-4">
-            {message && <p className="text-sm text-green-700">{message}</p>}
+            {message && <p className="text-sm text-green-400">{message}</p>}
             <div>
-              <label className="block text-sm font-medium mb-1">Enter 6-digit code</label>
+              <label className="block text-sm font-medium mb-1 text-neutral-200">Enter 6-digit code</label>
               <input
                 type="text"
                 required
@@ -97,21 +97,21 @@ export default function StudentLoginPage() {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="123456"
-                className="w-full border rounded-md px-3 py-2 text-sm tracking-widest"
+                className="w-full border border-neutral-700 bg-neutral-950 text-neutral-100 placeholder-neutral-500 rounded-md px-3 py-2 text-sm tracking-widest focus:outline-none focus:ring-1 focus:ring-yellow-400"
               />
             </div>
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-red-400">{error}</p>}
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-black text-white rounded-md py-2 text-sm font-medium disabled:opacity-50"
+              className="w-full bg-yellow-400 text-black rounded-md py-2 text-sm font-medium hover:bg-yellow-300 disabled:opacity-50"
             >
               {loading ? "Verifying..." : "Verify & continue"}
             </button>
             <button
               type="button"
               onClick={() => setStep("phone")}
-              className="w-full text-xs text-neutral-500"
+              className="w-full text-xs text-neutral-400"
             >
               Use a different number
             </button>

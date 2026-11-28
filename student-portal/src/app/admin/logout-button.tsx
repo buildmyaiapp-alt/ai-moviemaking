@@ -11,7 +11,7 @@ export default function LogoutButton() {
   }
 
   return (
-    <button onClick={logout} className="text-sm text-neutral-500 underline">
+    <button onClick={logout} className="text-sm text-neutral-400 underline hover:text-yellow-400">
       Log out
     </button>
   );

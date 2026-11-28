@@ -28,33 +28,33 @@ export default function NewBatchForm({
 
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className="bg-black text-white rounded-md px-4 py-2 text-sm">
+      <button onClick={() => setOpen(true)} className="bg-yellow-400 text-black rounded-md px-4 py-2 text-sm font-medium hover:bg-yellow-300">
         + New batch
       </button>
     );
   }
 
   return (
-    <form ref={formRef} action={handleSubmit} className="bg-white border rounded-xl p-4 space-y-3 max-w-md">
+    <form ref={formRef} action={handleSubmit} className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 space-y-3 max-w-md">
       <div>
-        <label className="block text-sm font-medium mb-1">Batch name</label>
-        <input name="name" required placeholder="15 Nov 2026 batch" className="w-full border rounded-md px-3 py-2 text-sm" />
+        <label className="block text-sm font-medium mb-1 text-neutral-200">Batch name</label>
+        <input name="name" required placeholder="15 Nov 2026 batch" className="w-full border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400" />
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1">Start date</label>
-        <input name="startDate" type="date" required className="w-full border rounded-md px-3 py-2 text-sm" />
+        <label className="block text-sm font-medium mb-1 text-neutral-200">Start date</label>
+        <input name="startDate" type="date" required className="w-full border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400" />
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1">Class days</label>
-        <input name="classDays" placeholder="Saturday, Sunday" className="w-full border rounded-md px-3 py-2 text-sm" />
+        <label className="block text-sm font-medium mb-1 text-neutral-200">Class days</label>
+        <input name="classDays" placeholder="Saturday, Sunday" className="w-full border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400" />
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1">Class time</label>
-        <input name="classTime" placeholder="11:00 AM - 1:00 PM IST" className="w-full border rounded-md px-3 py-2 text-sm" />
+        <label className="block text-sm font-medium mb-1 text-neutral-200">Class time</label>
+        <input name="classTime" placeholder="11:00 AM - 1:00 PM IST" className="w-full border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400" />
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1">Trainer</label>
-        <select name="trainerId" className="w-full border rounded-md px-3 py-2 text-sm">
+        <label className="block text-sm font-medium mb-1 text-neutral-200">Trainer</label>
+        <select name="trainerId" className="w-full border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400">
           <option value="">Unassigned</option>
           {trainers.map((t) => (
             <option key={t.id} value={t.id}>
@@ -64,15 +64,15 @@ export default function NewBatchForm({
         </select>
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1">WhatsApp group link</label>
-        <input name="whatsappGroupLink" placeholder="https://chat.whatsapp.com/..." className="w-full border rounded-md px-3 py-2 text-sm" />
+        <label className="block text-sm font-medium mb-1 text-neutral-200">WhatsApp group link</label>
+        <input name="whatsappGroupLink" placeholder="https://chat.whatsapp.com/..." className="w-full border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400" />
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-400">{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" className="bg-black text-white rounded-md px-4 py-2 text-sm">
+        <button type="submit" className="bg-yellow-400 text-black rounded-md px-4 py-2 text-sm font-medium hover:bg-yellow-300">
           Save
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="text-sm text-neutral-500">
+        <button type="button" onClick={() => setOpen(false)} className="text-sm text-neutral-400 hover:text-yellow-400">
           Cancel
         </button>
       </div>

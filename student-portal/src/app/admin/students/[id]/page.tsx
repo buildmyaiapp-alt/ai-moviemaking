@@ -19,6 +19,11 @@ const STAGES = [
   "DROPPED",
 ];
 
+const inputClass =
+  "border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400";
+const buttonClass =
+  "bg-yellow-400 text-black rounded-md px-3 py-2 text-sm font-medium hover:bg-yellow-300";
+
 export default async function StudentDetailPage({
   params,
 }: {
@@ -38,28 +43,28 @@ export default async function StudentDetailPage({
   return (
     <main className="px-4 py-8 max-w-3xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{student.name}</h1>
-        <p className="text-sm text-neutral-500">{student.phone}</p>
+        <h1 className="text-2xl font-semibold text-yellow-400">{student.name}</h1>
+        <p className="text-sm text-neutral-400">{student.phone}</p>
       </div>
 
-      <section className="bg-white rounded-xl shadow p-5 space-y-3">
-        <h2 className="font-medium">Stage</h2>
+      <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5 space-y-3">
+        <h2 className="font-medium text-yellow-400">Stage</h2>
         <form action={updateStage} className="flex gap-2 items-center">
           <input type="hidden" name="studentId" value={student.id} />
-          <select name="stage" defaultValue={student.stage} className="border rounded-md px-3 py-2 text-sm">
+          <select name="stage" defaultValue={student.stage} className={inputClass}>
             {STAGES.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
             ))}
           </select>
-          <button className="bg-black text-white rounded-md px-3 py-2 text-sm">Update</button>
+          <button className={buttonClass}>Update</button>
         </form>
       </section>
 
-      <section className="bg-white rounded-xl shadow p-5 space-y-3">
-        <h2 className="font-medium">Qualification call</h2>
-        <p className="text-sm text-neutral-500">
+      <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5 space-y-3">
+        <h2 className="font-medium text-yellow-400">Qualification call</h2>
+        <p className="text-sm text-neutral-400">
           Current: {student.qualificationResult}
           {student.qualificationNotes && ` — ${student.qualificationNotes}`}
         </p>
@@ -68,7 +73,7 @@ export default async function StudentDetailPage({
           <select
             name="qualificationResult"
             defaultValue={student.qualificationResult}
-            className="border rounded-md px-3 py-2 text-sm"
+            className={inputClass}
           >
             <option value="PENDING">Pending</option>
             <option value="PASSED">Passed</option>
@@ -78,15 +83,15 @@ export default async function StudentDetailPage({
             name="qualificationNotes"
             placeholder="Call notes"
             defaultValue={student.qualificationNotes ?? ""}
-            className="w-full border rounded-md px-3 py-2 text-sm"
+            className={`w-full ${inputClass}`}
           />
-          <button className="bg-black text-white rounded-md px-3 py-2 text-sm">Save</button>
+          <button className={buttonClass}>Save</button>
         </form>
       </section>
 
-      <section className="bg-white rounded-xl shadow p-5 space-y-3">
-        <h2 className="font-medium">Full payment</h2>
-        <p className="text-sm text-neutral-500">
+      <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5 space-y-3">
+        <h2 className="font-medium text-yellow-400">Full payment</h2>
+        <p className="text-sm text-neutral-400">
           {student.fullPaidAt
             ? `Paid ₹${student.fullAmount} on ${student.fullPaidAt.toLocaleDateString("en-IN")}`
             : "Not paid yet"}
@@ -98,27 +103,25 @@ export default async function StudentDetailPage({
             type="number"
             placeholder="Amount (₹)"
             required
-            className="border rounded-md px-3 py-2 text-sm w-32"
+            className={`w-32 ${inputClass}`}
           />
           <input
             name="reference"
             placeholder="Razorpay/bank reference"
-            className="border rounded-md px-3 py-2 text-sm"
+            className={inputClass}
           />
-          <button className="bg-black text-white rounded-md px-3 py-2 text-sm">
-            Mark as paid
-          </button>
+          <button className={buttonClass}>Mark as paid</button>
         </form>
       </section>
 
-      <section className="bg-white rounded-xl shadow p-5 space-y-3">
-        <h2 className="font-medium">Batch assignment</h2>
+      <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5 space-y-3">
+        <h2 className="font-medium text-yellow-400">Batch assignment</h2>
         <form action={assignBatch} className="flex gap-2 items-center">
           <input type="hidden" name="studentId" value={student.id} />
           <select
             name="batchId"
             defaultValue={student.batchId ?? ""}
-            className="border rounded-md px-3 py-2 text-sm"
+            className={inputClass}
           >
             <option value="">Unassigned</option>
             {batches.map((b) => (
@@ -127,19 +130,19 @@ export default async function StudentDetailPage({
               </option>
             ))}
           </select>
-          <button className="bg-black text-white rounded-md px-3 py-2 text-sm">Assign</button>
+          <button className={buttonClass}>Assign</button>
         </form>
       </section>
 
-      <section className="bg-white rounded-xl shadow p-5 space-y-3">
-        <h2 className="font-medium">Progress</h2>
+      <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5 space-y-3">
+        <h2 className="font-medium text-yellow-400">Progress</h2>
         <form action={addProgress} className="space-y-2">
           <input type="hidden" name="studentId" value={student.id} />
           <input
             name="title"
             placeholder="e.g. Week 1: App idea + UI"
             required
-            className="w-full border rounded-md px-3 py-2 text-sm"
+            className={`w-full ${inputClass}`}
           />
           <div className="flex gap-2">
             <input
@@ -148,25 +151,32 @@ export default async function StudentDetailPage({
               min={0}
               max={100}
               placeholder="Score (optional)"
-              className="border rounded-md px-3 py-2 text-sm w-40"
+              className={`w-40 ${inputClass}`}
             />
             <input
               name="notes"
               placeholder="Notes (optional)"
-              className="flex-1 border rounded-md px-3 py-2 text-sm"
+              className={`flex-1 ${inputClass}`}
             />
           </div>
-          <button className="bg-black text-white rounded-md px-3 py-2 text-sm">Add entry</button>
+          <button className={buttonClass}>Add entry</button>
         </form>
 
         <ul className="space-y-2 pt-2">
           {student.progress.map((p) => (
-            <li key={p.id} className="text-sm border rounded-md p-3 flex justify-between">
+            <li
+              key={p.id}
+              className="text-sm border border-neutral-800 rounded-md p-3 flex justify-between"
+            >
               <div>
                 <p className="font-medium">{p.title}</p>
-                {p.notes && <p className="text-neutral-500">{p.notes}</p>}
+                {p.notes && <p className="text-neutral-400">{p.notes}</p>}
               </div>
-              {p.score !== null && <span className="text-xs">{p.score}/100</span>}
+              {p.score !== null && (
+                <span className="text-xs bg-neutral-800 text-yellow-400 rounded-full px-2 py-1 h-fit">
+                  {p.score}/100
+                </span>
+              )}
             </li>
           ))}
         </ul>

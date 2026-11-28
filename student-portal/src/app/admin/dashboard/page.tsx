@@ -24,13 +24,13 @@ export default async function AdminDashboardPage() {
   return (
     <main className="px-4 py-8 max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Students</h1>
+        <h1 className="text-2xl font-semibold text-yellow-400">Students</h1>
         <AddStudentForm />
       </div>
 
-      <div className="bg-white rounded-xl shadow overflow-hidden">
+      <div className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-neutral-100 text-left">
+          <thead className="bg-neutral-800 text-left text-neutral-200">
             <tr>
               <th className="px-4 py-2">Name</th>
               <th className="px-4 py-2">Phone</th>
@@ -41,17 +41,17 @@ export default async function AdminDashboardPage() {
           </thead>
           <tbody>
             {students.map((s) => (
-              <tr key={s.id} className="border-t">
+              <tr key={s.id} className="border-t border-neutral-800">
                 <td className="px-4 py-2">{s.name}</td>
                 <td className="px-4 py-2">{s.phone}</td>
                 <td className="px-4 py-2">
-                  <span className="text-xs bg-neutral-100 rounded-full px-2 py-1">
+                  <span className="text-xs bg-neutral-800 text-yellow-400 rounded-full px-2 py-1">
                     {STAGE_LABELS[s.stage] ?? s.stage}
                   </span>
                 </td>
                 <td className="px-4 py-2">{s.batch?.name ?? "—"}</td>
                 <td className="px-4 py-2 text-right">
-                  <Link href={`/admin/students/${s.id}`} className="text-blue-700 underline">
+                  <Link href={`/admin/students/${s.id}`} className="text-yellow-400 underline">
                     Manage
                   </Link>
                 </td>
@@ -59,7 +59,7 @@ export default async function AdminDashboardPage() {
             ))}
             {students.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-neutral-500">
+                <td colSpan={5} className="px-4 py-6 text-center text-neutral-400">
                   No students yet.
                 </td>
               </tr>

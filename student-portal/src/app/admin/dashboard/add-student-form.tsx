@@ -26,7 +26,7 @@ export default function AddStudentForm() {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="bg-black text-white rounded-md px-4 py-2 text-sm"
+        className="bg-yellow-400 text-black rounded-md px-4 py-2 text-sm font-medium hover:bg-yellow-300"
       >
         + Add student (token paid)
       </button>
@@ -37,34 +37,45 @@ export default function AddStudentForm() {
     <form
       ref={formRef}
       action={handleSubmit}
-      className="bg-white border rounded-xl p-4 space-y-3 max-w-md"
+      className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 space-y-3 max-w-md"
     >
       <div>
-        <label className="block text-sm font-medium mb-1">Name</label>
-        <input name="name" required className="w-full border rounded-md px-3 py-2 text-sm" />
+        <label className="block text-sm font-medium mb-1 text-neutral-200">Name</label>
+        <input
+          name="name"
+          required
+          className="w-full border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400"
+        />
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1">WhatsApp number</label>
-        <input name="phone" required className="w-full border rounded-md px-3 py-2 text-sm" />
+        <label className="block text-sm font-medium mb-1 text-neutral-200">WhatsApp number</label>
+        <input
+          name="phone"
+          required
+          className="w-full border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400"
+        />
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1">Token amount (₹)</label>
+        <label className="block text-sm font-medium mb-1 text-neutral-200">Token amount (₹)</label>
         <input
           name="tokenAmount"
           type="number"
           defaultValue={999}
-          className="w-full border rounded-md px-3 py-2 text-sm"
+          className="w-full border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400"
         />
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <div className="flex gap-2">
-        <button type="submit" className="bg-black text-white rounded-md px-4 py-2 text-sm">
+      {error && <p className="text-sm text-red-400">{error}</p>}
+      <div className="flex gap-2 items-center">
+        <button
+          type="submit"
+          className="bg-yellow-400 text-black rounded-md px-4 py-2 text-sm font-medium hover:bg-yellow-300"
+        >
           Save
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="text-sm text-neutral-500"
+          className="text-sm text-neutral-400 hover:text-yellow-400"
         >
           Cancel
         </button>
