@@ -1,6 +1,10 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
+import { GraduationCap, Calendar, Clock, User, PlayCircle, Video } from "lucide-react";
 import { getStudentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import Sidebar from "./sidebar";
+import Topbar from "./topbar";
 import LogoutButton from "./logout-button";
 
 // TEMP: while we're testing the rest of the app, login is bypassed when
@@ -56,132 +60,272 @@ export default async function DashboardPage({
   const now = new Date();
   const upcoming = student.batch?.sessions.filter((s) => s.scheduledAt >= now) ?? [];
   const past = student.batch?.sessions.filter((s) => s.scheduledAt < now) ?? [];
+  const scored = student.progress.filter((p) => p.score !== null);
+  const overallProgress = scored.length
+    ? Math.round(scored.reduce((sum, p) => sum + (p.score ?? 0), 0) / scored.length)
+    : 0;
 
   return (
-    <main className="min-h-screen bg-black px-4 py-8">
-      <div className="max-w-3xl mx-auto space-y-6">
-        {!session && SKIP_LOGIN && (
-          <div className="bg-yellow-400/10 text-yellow-400 border border-yellow-400/30 text-xs rounded-md px-3 py-2">
-            Test mode — login is bypassed. Viewing as <strong>{student.name}</strong>. Add
-            <code className="mx-1">?as=&lt;studentId&gt;</code> to the URL to preview a different
-            student.
-          </div>
-        )}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold text-yellow-400">Hi {student.name}</h1>
-            <p className="text-sm text-neutral-400">{STAGE_LABELS[student.stage] ?? student.stage}</p>
-          </div>
-          {session && <LogoutButton />}
-        </div>
+    <div className="min-h-screen flex bg-black">
+      <Sidebar />
+      <div className="flex-1 min-w-0">
+        <Topbar
+          studentName={student.name}
+          bannerText={
+            !session && SKIP_LOGIN
+              ? `Test mode — login is bypassed. Viewing as ${student.name}. Add ?as=<studentId> to the URL to preview a different student.`
+              : undefined
+          }
+        />
 
-        <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5">
-          <h2 className="font-medium mb-3 text-yellow-400">Your batch</h2>
-          {student.batch ? (
-            <div className="text-sm space-y-1">
-              <p><span className="text-neutral-400">Batch:</span> {student.batch.name}</p>
-              <p><span className="text-neutral-400">Days:</span> {student.batch.classDays}</p>
-              <p><span className="text-neutral-400">Time:</span> {student.batch.classTime}</p>
-              <p>
-                <span className="text-neutral-400">Trainer:</span>{" "}
-                {student.batch.trainer?.name ?? "To be assigned"}
+        <main className="px-4 md:px-6 pb-10 space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold">
+                Hi <span className="text-yellow-400">{student.name}</span> 👋
+              </h1>
+              <p className="text-sm text-neutral-400">
+                {STAGE_LABELS[student.stage] ?? student.stage}
               </p>
-              {student.batch.whatsappGroupLink && (
-                <p>
-                  <a
-                    href={student.batch.whatsappGroupLink}
-                    target="_blank"
-                    className="text-green-400 underline"
-                  >
-                    Join batch WhatsApp group
-                  </a>
-                </p>
-              )}
             </div>
-          ) : (
-            <p className="text-sm text-neutral-400">
-              You haven&apos;t been assigned to a batch yet — this updates once your qualification
-              call and full payment are complete.
-            </p>
-          )}
-        </section>
+            {session && <LogoutButton />}
+          </div>
 
-        <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5">
-          <h2 className="font-medium mb-3 text-yellow-400">Upcoming sessions</h2>
-          {upcoming.length === 0 && (
-            <p className="text-sm text-neutral-400">No upcoming sessions scheduled yet.</p>
-          )}
-          <ul className="space-y-3">
-            {upcoming.map((s) => (
-              <li key={s.id} className="text-sm border border-neutral-800 rounded-md p-3">
-                <p className="font-medium">{s.title}</p>
-                <p className="text-neutral-400">
-                  {s.scheduledAt.toLocaleString("en-IN", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
-                </p>
-                {s.zoomLink && (
-                  <a href={s.zoomLink} target="_blank" className="text-yellow-400 underline">
-                    Join on Zoom
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5">
-          <h2 className="font-medium mb-3 text-yellow-400">Past sessions & recordings</h2>
-          {past.length === 0 && (
-            <p className="text-sm text-neutral-400">No past sessions yet.</p>
-          )}
-          <ul className="space-y-3">
-            {past.map((s) => (
-              <li key={s.id} className="text-sm border border-neutral-800 rounded-md p-3">
-                <p className="font-medium">{s.title}</p>
-                <p className="text-neutral-400">
-                  {s.scheduledAt.toLocaleDateString("en-IN", { dateStyle: "medium" })}
-                </p>
-                {s.recordingUrl ? (
-                  <>
-                    <a href={s.recordingUrl} target="_blank" className="text-yellow-400 underline">
-                      Watch recording
-                    </a>
-                    {s.recordingPasscode && (
-                      <span className="text-neutral-400"> &middot; passcode: {s.recordingPasscode}</span>
-                    )}
-                  </>
+          <section className="relative overflow-hidden bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-6">
+            <div className="relative z-10 flex items-start gap-4">
+              <div className="w-14 h-14 rounded-full bg-yellow-400/10 border border-yellow-400/30 flex items-center justify-center shrink-0">
+                <GraduationCap className="text-yellow-400" size={26} />
+              </div>
+              <div>
+                <h2 className="text-xl font-semibold">Your Batch</h2>
+                {student.batch ? (
+                  <p className="text-yellow-400 font-medium">{student.batch.name}</p>
                 ) : (
-                  <span className="text-neutral-500">Recording not uploaded yet</span>
+                  <p className="text-sm text-neutral-400 max-w-md">
+                    You haven&apos;t been assigned to a batch yet — this updates once your
+                    qualification call and full payment are complete.
+                  </p>
                 )}
-              </li>
-            ))}
-          </ul>
-        </section>
+              </div>
+            </div>
 
-        <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5">
-          <h2 className="font-medium mb-3 text-yellow-400">Your progress</h2>
-          {student.progress.length === 0 && (
-            <p className="text-sm text-neutral-400">No progress entries yet.</p>
-          )}
-          <ul className="space-y-3">
-            {student.progress.map((p) => (
-              <li key={p.id} className="text-sm border border-neutral-800 rounded-md p-3">
-                <div className="flex items-center justify-between">
-                  <p className="font-medium">{p.title}</p>
-                  {p.score !== null && (
-                    <span className="text-xs bg-neutral-800 text-yellow-400 rounded-full px-2 py-1">
-                      {p.score}/100
-                    </span>
-                  )}
+            {student.batch && (
+              <div className="relative z-10 mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="flex items-center gap-3 bg-black/40 border border-neutral-800 rounded-xl px-4 py-3">
+                  <Calendar className="text-yellow-400 shrink-0" size={20} />
+                  <div>
+                    <p className="text-xs text-neutral-400">Days</p>
+                    <p className="text-sm font-medium">{student.batch.classDays}</p>
+                  </div>
                 </div>
-                {p.notes && <p className="text-neutral-400 mt-1">{p.notes}</p>}
-              </li>
-            ))}
-          </ul>
-        </section>
+                <div className="flex items-center gap-3 bg-black/40 border border-neutral-800 rounded-xl px-4 py-3">
+                  <Clock className="text-yellow-400 shrink-0" size={20} />
+                  <div>
+                    <p className="text-xs text-neutral-400">Time</p>
+                    <p className="text-sm font-medium">{student.batch.classTime}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 bg-black/40 border border-neutral-800 rounded-xl px-4 py-3">
+                  <User className="text-yellow-400 shrink-0" size={20} />
+                  <div>
+                    <p className="text-xs text-neutral-400">Trainer</p>
+                    <p className="text-sm font-medium">
+                      {student.batch.trainer?.name ?? "To be assigned"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {student.batch?.whatsappGroupLink && (
+              <a
+                href={student.batch.whatsappGroupLink}
+                target="_blank"
+                className="relative z-10 inline-block mt-4 text-sm text-green-400 underline"
+              >
+                Join batch WhatsApp group
+              </a>
+            )}
+
+            {/* decorative gradient accent, standing in for a hero photo */}
+            <div
+              className="pointer-events-none absolute inset-y-0 right-0 w-1/3 opacity-30"
+              style={{
+                background:
+                  "radial-gradient(circle at 80% 50%, rgba(250,204,21,0.35), transparent 60%)",
+              }}
+            />
+          </section>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <section
+              id="upcoming-sessions"
+              className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <PlayCircle className="text-yellow-400" size={20} />
+                <h2 className="font-semibold">Upcoming Sessions</h2>
+              </div>
+              {upcoming.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-center py-8 border border-dashed border-neutral-800 rounded-xl">
+                  <Calendar className="text-neutral-600 mb-2" size={28} />
+                  <p className="text-sm text-neutral-400">No upcoming sessions scheduled yet.</p>
+                  <p className="text-xs text-neutral-500">Check back soon for the next session.</p>
+                </div>
+              ) : (
+                <ul className="space-y-3">
+                  {upcoming.map((s) => (
+                    <li key={s.id} className="text-sm border border-neutral-800 rounded-xl p-3">
+                      <p className="font-medium">{s.title}</p>
+                      <p className="text-neutral-400">
+                        {s.scheduledAt.toLocaleString("en-IN", {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}
+                      </p>
+                      {s.zoomLink && (
+                        <a href={s.zoomLink} target="_blank" className="text-yellow-400 underline">
+                          Join on Zoom
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section
+              id="recordings"
+              className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <Video className="text-yellow-400" size={20} />
+                <h2 className="font-semibold">Past Sessions & Recordings</h2>
+              </div>
+              {past.length === 0 ? (
+                <p className="text-sm text-neutral-400">No past sessions yet.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {past.map((s) => (
+                    <li
+                      key={s.id}
+                      className="flex items-center gap-3 text-sm border border-neutral-800 rounded-xl p-3"
+                    >
+                      <div className="w-10 h-10 rounded-lg bg-yellow-400/10 border border-yellow-400/30 flex items-center justify-center shrink-0">
+                        <PlayCircle className="text-yellow-400" size={18} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-medium truncate">{s.title}</p>
+                        <p className="text-neutral-400">
+                          {s.scheduledAt.toLocaleDateString("en-IN", { dateStyle: "medium" })}
+                        </p>
+                        {s.recordingUrl ? (
+                          <>
+                            <a
+                              href={s.recordingUrl}
+                              target="_blank"
+                              className="text-yellow-400 underline"
+                            >
+                              Watch recording
+                            </a>
+                            {s.recordingPasscode && (
+                              <span className="text-neutral-400">
+                                {" "}
+                                &middot; passcode: {s.recordingPasscode}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span className="text-neutral-500">Recording not uploaded yet</span>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+
+          <section
+            id="progress"
+            className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
+          >
+            <h2 className="font-semibold mb-4">Your Progress</h2>
+            {student.progress.length === 0 ? (
+              <p className="text-sm text-neutral-400">No progress entries yet.</p>
+            ) : (
+              <div className="flex flex-col sm:flex-row gap-6">
+                <div className="flex flex-col items-center justify-center shrink-0">
+                  <div
+                    className="w-32 h-32 rounded-full flex items-center justify-center"
+                    style={{
+                      background: `conic-gradient(#facc15 ${overallProgress * 3.6}deg, #262626 0deg)`,
+                    }}
+                  >
+                    <div className="w-24 h-24 rounded-full bg-neutral-900 flex flex-col items-center justify-center">
+                      <span className="text-2xl font-bold">{overallProgress}%</span>
+                      <span className="text-[10px] text-neutral-400">Overall Progress</span>
+                    </div>
+                  </div>
+                </div>
+                <ul className="flex-1 space-y-3">
+                  {student.progress.map((p) => (
+                    <li key={p.id} className="text-sm border border-neutral-800 rounded-xl p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-medium">{p.title}</p>
+                        {p.score !== null && (
+                          <span className="text-xs bg-neutral-800 text-yellow-400 rounded-full px-2 py-1 shrink-0">
+                            {p.score}/100
+                          </span>
+                        )}
+                      </div>
+                      {p.notes && <p className="text-neutral-400 mt-1">{p.notes}</p>}
+                      {p.score !== null && (
+                        <div className="mt-2 h-1.5 rounded-full bg-neutral-800 overflow-hidden">
+                          <div
+                            className="h-full bg-yellow-400"
+                            style={{ width: `${p.score}%` }}
+                          />
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+
+          <section
+            id="resources"
+            className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
+          >
+            <h2 className="font-semibold mb-2">Resources</h2>
+            <p className="text-sm text-neutral-400">
+              Course material and downloads will show up here once your trainer adds them.
+            </p>
+          </section>
+
+          <section
+            id="support"
+            className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4 flex items-center gap-4"
+          >
+            <Image
+              src="/logo.jpg"
+              alt="BuildMy Ai Freedom"
+              width={40}
+              height={40}
+              className="rounded-full"
+            />
+            <div>
+              <h2 className="font-semibold">Need help?</h2>
+              <p className="text-sm text-neutral-400">
+                Message your batch&apos;s WhatsApp group or reach out to the BuildMy Ai Freedom
+                team directly.
+              </p>
+            </div>
+          </section>
+        </main>
       </div>
-    </main>
+    </div>
   );
 }
