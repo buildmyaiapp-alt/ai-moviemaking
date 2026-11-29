@@ -3,11 +3,12 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-// SQLite has no native enum type, so these are plain strings in the dev db.
+// Kept as plain strings (not Prisma enums) since the schema started on
+// SQLite, which has no enum support — switch to real enums if convenient.
 // JourneyStage:         TOKEN_PAID | QUALIFICATION_SCHEDULED | QUALIFICATION_DONE
 //                       | FULL_PAID | TRAINING | COMPLETED | DROPPED
 // QualificationResult:  PENDING | PASSED | FAILED
