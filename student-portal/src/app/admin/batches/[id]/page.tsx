@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
 import { updateSession } from "./actions";
+import EditBatchForm from "./edit-batch-form";
 
 const inputClass =
   "border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400";
@@ -24,24 +25,30 @@ export default async function BatchDetailPage({
   await requireAdmin();
   const { id } = await params;
 
-  const batch = await prisma.batch.findUnique({
-    where: { id },
-    include: {
-      trainer: true,
-      students: true,
-      sessions: { orderBy: { classNumber: "asc" } },
-    },
-  });
+  const [batch, trainers] = await Promise.all([
+    prisma.batch.findUnique({
+      where: { id },
+      include: {
+        trainer: true,
+        students: true,
+        sessions: { orderBy: { classNumber: "asc" } },
+      },
+    }),
+    prisma.admin.findMany({ orderBy: { name: "asc" } }),
+  ]);
   if (!batch) notFound();
 
   return (
     <main className="px-4 py-8 max-w-3xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-yellow-400">{batch.name}</h1>
-        <p className="text-sm text-neutral-400">
-          {batch.classDays} · {batch.classTime} · Trainer: {batch.trainer?.name ?? "Unassigned"} ·{" "}
-          {batch.students.length} students
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-yellow-400">{batch.name}</h1>
+          <p className="text-sm text-neutral-400">
+            {batch.classDays} · {batch.classTime} · Trainer: {batch.trainer?.name ?? "Unassigned"} ·{" "}
+            {batch.students.length} students
+          </p>
+        </div>
+        <EditBatchForm batch={batch} trainers={trainers} />
       </div>
 
       <section className="space-y-3">
