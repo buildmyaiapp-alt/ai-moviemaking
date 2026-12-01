@@ -8,6 +8,7 @@ export async function sendOtpWhatsapp(phone: string, code: string) {
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
   const version = process.env.WHATSAPP_GRAPH_API_VERSION ?? "v21.0";
   const template = process.env.WHATSAPP_OTP_TEMPLATE ?? "otp_login";
+  const templateLanguage = process.env.WHATSAPP_OTP_TEMPLATE_LANGUAGE ?? "en_US";
 
   if (!token || !phoneNumberId) {
     // Local/dev fallback so the flow is testable before WhatsApp creds exist.
@@ -28,7 +29,7 @@ export async function sendOtpWhatsapp(phone: string, code: string) {
       type: "template",
       template: {
         name: template,
-        language: { code: "en" },
+        language: { code: templateLanguage },
         components: [
           {
             type: "body",
