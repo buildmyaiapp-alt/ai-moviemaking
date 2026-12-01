@@ -9,6 +9,7 @@ import {
   Video,
   Folder,
   ClipboardCheck,
+  KeyRound,
 } from "lucide-react";
 import { getStudentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -46,6 +47,7 @@ export default async function DashboardPage({
     progress: { orderBy: { createdAt: "desc" as const } },
     payments: { orderBy: { paidAt: "desc" as const } },
     attendance: true,
+    credentials: { orderBy: { createdAt: "desc" as const } },
   };
 
   const student = session
@@ -348,6 +350,34 @@ export default async function DashboardPage({
                     </li>
                   ))}
                 </ul>
+              </div>
+            )}
+          </section>
+
+          <section
+            id="credentials"
+            className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <KeyRound className="text-yellow-400" size={20} />
+              <h2 className="font-semibold">Your Credentials</h2>
+            </div>
+            {student.credentials.length === 0 ? (
+              <p className="text-sm text-neutral-400">
+                No login details have been shared yet — your trainer will add them here.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {student.credentials.map((c) => (
+                  <div key={c.id} className="border border-neutral-800 rounded-xl p-4">
+                    <p className="text-xs text-neutral-400">{c.label}</p>
+                    <p className="font-medium text-sm break-all">{c.identifier}</p>
+                    {c.password && (
+                      <p className="text-neutral-300 text-sm font-mono mt-1">{c.password}</p>
+                    )}
+                    {c.notes && <p className="text-neutral-500 text-xs mt-1">{c.notes}</p>}
+                  </div>
+                ))}
               </div>
             )}
           </section>

@@ -8,6 +8,7 @@ import {
   BarChart3,
   Layers,
   Headphones,
+  KeyRound,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -16,6 +17,7 @@ const NAV_ITEMS = [
   { label: "Attendance", href: "/dashboard#attendance", icon: ClipboardCheck },
   { label: "Recordings", href: "/dashboard#recordings", icon: Video },
   { label: "Progress", href: "/dashboard#progress", icon: BarChart3 },
+  { label: "Credentials", href: "/dashboard#credentials", icon: KeyRound },
   { label: "Resources", href: "/dashboard#resources", icon: Layers },
   { label: "Support", href: "/dashboard#support", icon: Headphones },
 ];
