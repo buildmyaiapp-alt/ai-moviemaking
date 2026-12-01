@@ -65,10 +65,22 @@ model Student {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  payments   Payment[]
-  progress   Progress[]
-  otpCodes   OtpCode[]
-  attendance Attendance[]
+  payments    Payment[]
+  progress    Progress[]
+  otpCodes    OtpCode[]
+  attendance  Attendance[]
+  credentials Credential[]
+}
+
+model Credential {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id])
+  label      String // e.g. "Hostinger Email", "Claude ID"
+  identifier String // e.g. the email/username
+  password   String?
+  notes      String?
+  createdAt  DateTime @default(now())
 }
 
 model Payment {

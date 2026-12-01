@@ -70,6 +70,39 @@ export async function updateStage(formData: FormData) {
   revalidatePath(`/admin/students/${studentId}`);
 }
 
+export async function addCredential(formData: FormData) {
+  await requireAdmin();
+  const studentId = String(formData.get("studentId"));
+  const label = String(formData.get("label") ?? "").trim();
+  const identifier = String(formData.get("identifier") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const notes = String(formData.get("notes") ?? "");
+
+  if (!label || !identifier) throw new Error("Label and ID/email are required");
+
+  await prisma.credential.create({
+    data: {
+      studentId,
+      label,
+      identifier,
+      password: password || null,
+      notes: notes || null,
+    },
+  });
+
+  revalidatePath(`/admin/students/${studentId}`);
+}
+
+export async function deleteCredential(formData: FormData) {
+  await requireAdmin();
+  const credentialId = String(formData.get("credentialId"));
+  const studentId = String(formData.get("studentId"));
+
+  await prisma.credential.delete({ where: { id: credentialId } });
+
+  revalidatePath(`/admin/students/${studentId}`);
+}
+
 export async function addProgress(formData: FormData) {
   const session = await requireAdmin();
   const studentId = String(formData.get("studentId"));

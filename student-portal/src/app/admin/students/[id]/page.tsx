@@ -7,6 +7,8 @@ import {
   assignBatch,
   updateStage,
   addProgress,
+  addCredential,
+  deleteCredential,
 } from "./actions";
 
 const STAGES = [
@@ -34,7 +36,12 @@ export default async function StudentDetailPage({
 
   const student = await prisma.student.findUnique({
     where: { id },
-    include: { batch: true, progress: { orderBy: { createdAt: "desc" } }, payments: true },
+    include: {
+      batch: true,
+      progress: { orderBy: { createdAt: "desc" } },
+      payments: true,
+      credentials: { orderBy: { createdAt: "desc" } },
+    },
   });
   if (!student) notFound();
 
@@ -132,6 +139,69 @@ export default async function StudentDetailPage({
           </select>
           <button className={buttonClass}>Assign</button>
         </form>
+      </section>
+
+      <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5 space-y-3">
+        <h2 className="font-medium text-yellow-400">Credentials</h2>
+        <p className="text-sm text-neutral-400">
+          Logins you've set up for this student (e.g. their Hostinger email, Claude ID).
+        </p>
+        <form action={addCredential} className="space-y-2">
+          <input type="hidden" name="studentId" value={student.id} />
+          <div className="flex gap-2 flex-wrap">
+            <input
+              name="label"
+              placeholder="e.g. Hostinger Email"
+              required
+              className={`w-48 ${inputClass}`}
+            />
+            <input
+              name="identifier"
+              placeholder="ID / email"
+              required
+              className={`flex-1 min-w-[160px] ${inputClass}`}
+            />
+            <input
+              name="password"
+              placeholder="Password (optional)"
+              className={`w-48 ${inputClass}`}
+            />
+          </div>
+          <input
+            name="notes"
+            placeholder="Notes (optional)"
+            className={`w-full ${inputClass}`}
+          />
+          <button className={buttonClass}>Add credential</button>
+        </form>
+
+        <ul className="space-y-2 pt-2">
+          {student.credentials.map((c) => (
+            <li
+              key={c.id}
+              className="text-sm border border-neutral-800 rounded-md p-3 flex justify-between items-start gap-3"
+            >
+              <div>
+                <p className="font-medium text-yellow-400">{c.label}</p>
+                <p className="text-neutral-200">{c.identifier}</p>
+                {c.password && (
+                  <p className="text-neutral-400 font-mono">pass: {c.password}</p>
+                )}
+                {c.notes && <p className="text-neutral-500">{c.notes}</p>}
+              </div>
+              <form action={deleteCredential}>
+                <input type="hidden" name="credentialId" value={c.id} />
+                <input type="hidden" name="studentId" value={student.id} />
+                <button className="text-xs text-red-400 hover:text-red-300 shrink-0">
+                  Delete
+                </button>
+              </form>
+            </li>
+          ))}
+          {student.credentials.length === 0 && (
+            <p className="text-sm text-neutral-500">No credentials saved yet.</p>
+          )}
+        </ul>
       </section>
 
       <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5 space-y-3">
