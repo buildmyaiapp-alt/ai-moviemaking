@@ -20,3 +20,22 @@ export async function updateRecording(formData: FormData) {
 
   revalidatePath("/admin/recordings");
 }
+
+export async function updatePrerequisite(formData: FormData) {
+  await requireAdmin();
+  const batchId = String(formData.get("batchId"));
+  const prerequisiteUrl = String(formData.get("prerequisiteUrl") ?? "");
+  const prerequisitePasscode = String(formData.get("prerequisitePasscode") ?? "");
+  const prerequisiteInstructions = String(formData.get("prerequisiteInstructions") ?? "");
+
+  await prisma.batch.update({
+    where: { id: batchId },
+    data: {
+      prerequisiteUrl: prerequisiteUrl || null,
+      prerequisitePasscode: prerequisitePasscode || null,
+      prerequisiteInstructions: prerequisiteInstructions || null,
+    },
+  });
+
+  revalidatePath("/admin/recordings");
+}

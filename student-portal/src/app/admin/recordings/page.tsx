@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
-import { updateRecording } from "./actions";
+import { updateRecording, updatePrerequisite } from "./actions";
 
 const inputClass =
   "border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400";
@@ -28,6 +28,41 @@ export default async function RecordingsPage() {
       {batches.map((batch) => (
         <section key={batch.id} className="space-y-3">
           <h2 className="font-medium">{batch.name}</h2>
+
+          <form
+            action={updatePrerequisite}
+            className="bg-neutral-900 border border-yellow-400/30 rounded-xl shadow-lg p-4 flex flex-col gap-3"
+          >
+            <input type="hidden" name="batchId" value={batch.id} />
+            <div>
+              <span className="text-xs bg-yellow-400/10 text-yellow-400 border border-yellow-400/30 rounded-full px-2 py-1">
+                Prerequisite — before Class 1
+              </span>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <input
+                name="prerequisiteUrl"
+                placeholder="Prerequisite video/recording link"
+                defaultValue={batch.prerequisiteUrl ?? ""}
+                className={`flex-1 min-w-[200px] ${inputClass}`}
+              />
+              <input
+                name="prerequisitePasscode"
+                placeholder="Passcode (optional)"
+                defaultValue={batch.prerequisitePasscode ?? ""}
+                className={`w-full sm:w-40 ${inputClass}`}
+              />
+            </div>
+            <textarea
+              name="prerequisiteInstructions"
+              placeholder="What students must do before Class 1 (steps, setup, tasks)..."
+              defaultValue={batch.prerequisiteInstructions ?? ""}
+              rows={3}
+              className={inputClass}
+            />
+            <button className={`self-start ${buttonClass}`}>Save</button>
+          </form>
+
           <div className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg divide-y divide-neutral-800">
             {batch.sessions.map((s) => (
               <form

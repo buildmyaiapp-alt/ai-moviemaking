@@ -40,6 +40,10 @@ model Batch {
   trainer   Admin?   @relation("BatchTrainer", fields: [trainerId], references: [id])
   createdAt DateTime @default(now())
 
+  prerequisiteUrl          String?
+  prerequisitePasscode     String?
+  prerequisiteInstructions String?
+
   students Student[]
   sessions Session[]
 }

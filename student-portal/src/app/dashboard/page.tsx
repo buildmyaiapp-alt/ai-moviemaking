@@ -250,6 +250,40 @@ export default async function DashboardPage({
             )}
           </section>
 
+          {(student.batch?.prerequisiteUrl || student.batch?.prerequisiteInstructions) && (
+            <section
+              id="prerequisite"
+              className="bg-neutral-900 border border-yellow-400/40 rounded-2xl shadow-lg p-5 scroll-mt-4"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <PlayCircle className="text-yellow-400" size={20} />
+                <h2 className="font-semibold">Prerequisite — Watch Before Class 1</h2>
+              </div>
+              <p className="text-sm text-neutral-400 mb-3">
+                Please complete this before your first class.
+              </p>
+              {student.batch.prerequisiteUrl && (
+                <a
+                  href={student.batch.prerequisiteUrl}
+                  target="_blank"
+                  className="text-yellow-400 underline text-sm inline-flex items-center gap-1 mb-2"
+                >
+                  <PlayCircle size={14} /> Watch the prerequisite recording
+                </a>
+              )}
+              {student.batch.prerequisitePasscode && (
+                <p className="text-xs text-neutral-400 mb-2">
+                  Passcode: {student.batch.prerequisitePasscode}
+                </p>
+              )}
+              {student.batch.prerequisiteInstructions && (
+                <p className="text-sm text-neutral-300 whitespace-pre-line">
+                  {student.batch.prerequisiteInstructions}
+                </p>
+              )}
+            </section>
+          )}
+
           <section
             id="recordings"
             className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
