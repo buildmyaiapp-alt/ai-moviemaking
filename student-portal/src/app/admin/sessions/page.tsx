@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
 import { updateSession } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 const inputClass =
   "border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400";
@@ -64,7 +65,7 @@ export default async function SessionsPage() {
                   defaultValue={s.zoomLink ?? ""}
                   className={`flex-1 min-w-[180px] ${inputClass}`}
                 />
-                <button className={buttonClass}>Save</button>
+                <SubmitButton className={buttonClass}>Save</SubmitButton>
               </form>
             ))}
           </div>

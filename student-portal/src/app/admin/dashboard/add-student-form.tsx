@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addStudent } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 export default function AddStudentForm() {
   const router = useRouter();
@@ -66,12 +67,9 @@ export default function AddStudentForm() {
       </div>
       {error && <p className="text-sm text-red-400">{error}</p>}
       <div className="flex gap-2 items-center">
-        <button
-          type="submit"
-          className="bg-yellow-400 text-black rounded-md px-4 py-2 text-sm font-medium hover:bg-yellow-300"
-        >
+        <SubmitButton className="bg-yellow-400 text-black rounded-md px-4 py-2 text-sm font-medium hover:bg-yellow-300">
           Save
-        </button>
+        </SubmitButton>
         <button
           type="button"
           onClick={() => setOpen(false)}

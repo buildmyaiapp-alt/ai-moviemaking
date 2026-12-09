@@ -10,6 +10,7 @@ import {
   addCredential,
   deleteCredential,
 } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 const STAGES = [
   "TOKEN_PAID",
@@ -65,7 +66,7 @@ export default async function StudentDetailPage({
               </option>
             ))}
           </select>
-          <button className={buttonClass}>Update</button>
+          <SubmitButton className={buttonClass}>Update</SubmitButton>
         </form>
       </section>
 
@@ -92,7 +93,7 @@ export default async function StudentDetailPage({
             defaultValue={student.qualificationNotes ?? ""}
             className={`w-full ${inputClass}`}
           />
-          <button className={buttonClass}>Save</button>
+          <SubmitButton className={buttonClass}>Save</SubmitButton>
         </form>
       </section>
 
@@ -117,7 +118,7 @@ export default async function StudentDetailPage({
             placeholder="Razorpay/bank reference"
             className={inputClass}
           />
-          <button className={buttonClass}>Mark as paid</button>
+          <SubmitButton className={buttonClass}>Mark as paid</SubmitButton>
         </form>
       </section>
 
@@ -137,7 +138,7 @@ export default async function StudentDetailPage({
               </option>
             ))}
           </select>
-          <button className={buttonClass}>Assign</button>
+          <SubmitButton className={buttonClass}>Assign</SubmitButton>
         </form>
       </section>
 
@@ -172,7 +173,7 @@ export default async function StudentDetailPage({
             placeholder="Notes (optional)"
             className={`w-full ${inputClass}`}
           />
-          <button className={buttonClass}>Add credential</button>
+          <SubmitButton className={buttonClass}>Add credential</SubmitButton>
         </form>
 
         <ul className="space-y-2 pt-2">
@@ -192,9 +193,12 @@ export default async function StudentDetailPage({
               <form action={deleteCredential}>
                 <input type="hidden" name="credentialId" value={c.id} />
                 <input type="hidden" name="studentId" value={student.id} />
-                <button className="text-xs text-red-400 hover:text-red-300 shrink-0">
+                <SubmitButton
+                  pendingText="Deleting..."
+                  className="text-xs text-red-400 hover:text-red-300 shrink-0"
+                >
                   Delete
-                </button>
+                </SubmitButton>
               </form>
             </li>
           ))}
@@ -229,7 +233,7 @@ export default async function StudentDetailPage({
               className={`flex-1 ${inputClass}`}
             />
           </div>
-          <button className={buttonClass}>Add entry</button>
+          <SubmitButton className={buttonClass}>Add entry</SubmitButton>
         </form>
 
         <ul className="space-y-2 pt-2">

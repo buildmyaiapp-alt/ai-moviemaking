@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/require-admin";
 import { prisma } from "@/lib/prisma";
 import { updateRecording, updatePrerequisite } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 const inputClass =
   "border border-neutral-700 bg-neutral-950 text-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-yellow-400";
@@ -60,7 +61,7 @@ export default async function RecordingsPage() {
               rows={3}
               className={inputClass}
             />
-            <button className={`self-start ${buttonClass}`}>Save</button>
+            <SubmitButton className={`self-start ${buttonClass}`}>Save</SubmitButton>
           </form>
 
           <div className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg divide-y divide-neutral-800">
@@ -94,7 +95,7 @@ export default async function RecordingsPage() {
                   defaultValue={s.recordingPasscode ?? ""}
                   className={`w-full sm:w-40 ${inputClass}`}
                 />
-                <button className={buttonClass}>Save</button>
+                <SubmitButton className={buttonClass}>Save</SubmitButton>
               </form>
             ))}
           </div>
