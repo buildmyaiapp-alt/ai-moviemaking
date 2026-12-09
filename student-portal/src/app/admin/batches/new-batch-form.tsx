@@ -17,14 +17,14 @@ export default function NewBatchForm({
 
   async function handleSubmit(formData: FormData) {
     setError(null);
-    try {
-      const id = await createBatch(formData);
-      formRef.current?.reset();
-      setOpen(false);
-      router.push(`/admin/batches/${id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create batch");
+    const result = await createBatch(formData);
+    if ("error" in result) {
+      setError(result.error);
+      return;
     }
+    formRef.current?.reset();
+    setOpen(false);
+    router.push(`/admin/batches/${result.batchId}`);
   }
 
   if (!open) {

@@ -13,14 +13,14 @@ export default function AddStudentForm() {
 
   async function handleSubmit(formData: FormData) {
     setError(null);
-    try {
-      const id = await addStudent(formData);
-      formRef.current?.reset();
-      setOpen(false);
-      router.push(`/admin/students/${id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not add student");
+    const result = await addStudent(formData);
+    if ("error" in result) {
+      setError(result.error);
+      return;
     }
+    formRef.current?.reset();
+    setOpen(false);
+    router.push(`/admin/students/${result.studentId}`);
   }
 
   if (!open) {

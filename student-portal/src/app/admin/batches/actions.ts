@@ -5,7 +5,9 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
 import { TOTAL_CLASSES } from "@/lib/curriculum";
 
-export async function createBatch(formData: FormData) {
+export async function createBatch(
+  formData: FormData,
+): Promise<{ error: string } | { batchId: string }> {
   await requireAdmin();
 
   const name = String(formData.get("name") ?? "").trim();
@@ -15,25 +17,28 @@ export async function createBatch(formData: FormData) {
   const trainerId = String(formData.get("trainerId") ?? "");
   const whatsappGroupLink = String(formData.get("whatsappGroupLink") ?? "");
 
-  if (!name || !startDate) throw new Error("Name and start date are required");
+  if (!name || !startDate) return { error: "Name and start date are required" };
 
-  const batch = await prisma.batch.create({
-    data: {
-      name,
-      startDate: new Date(startDate),
-      classDays,
-      classTime,
-      trainerId: trainerId || null,
-      whatsappGroupLink: whatsappGroupLink || null,
-      sessions: {
-        create: Array.from({ length: TOTAL_CLASSES }, (_, i) => ({
-          classNumber: i + 1,
-          title: `Class ${i + 1}`,
-        })),
+  try {
+    const batch = await prisma.batch.create({
+      data: {
+        name,
+        startDate: new Date(startDate),
+        classDays,
+        classTime,
+        trainerId: trainerId || null,
+        whatsappGroupLink: whatsappGroupLink || null,
+        sessions: {
+          create: Array.from({ length: TOTAL_CLASSES }, (_, i) => ({
+            classNumber: i + 1,
+            title: `Class ${i + 1}`,
+          })),
+        },
       },
-    },
-  });
-
-  revalidatePath("/admin/batches");
-  return batch.id;
+    });
+    revalidatePath("/admin/batches");
+    return { batchId: batch.id };
+  } catch {
+    return { error: "Could not create batch. Please try again." };
+  }
 }

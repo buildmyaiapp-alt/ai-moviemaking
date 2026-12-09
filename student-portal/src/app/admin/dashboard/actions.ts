@@ -6,18 +6,19 @@ import { prisma } from "@/lib/prisma";
 import { normalizePhone } from "@/lib/phone";
 import { requireAdmin } from "@/lib/require-admin";
 
-export async function addStudent(formData: FormData) {
+export async function addStudent(
+  formData: FormData,
+): Promise<{ error: string } | { studentId: string }> {
   await requireAdmin();
 
   const name = String(formData.get("name") ?? "").trim();
   const phone = normalizePhone(String(formData.get("phone") ?? ""));
   const tokenAmount = Number(formData.get("tokenAmount") ?? 999);
 
-  if (!name || !phone) throw new Error("Name and phone are required");
+  if (!name || !phone) return { error: "Name and phone are required" };
 
-  let student;
   try {
-    student = await prisma.student.create({
+    const student = await prisma.student.create({
       data: {
         name,
         phone,
@@ -29,13 +30,12 @@ export async function addStudent(formData: FormData) {
         },
       },
     });
+    revalidatePath("/admin/dashboard");
+    return { studentId: student.id };
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-      throw new Error("A student with this WhatsApp number already exists.");
+      return { error: "A student with this WhatsApp number already exists." };
     }
-    throw err;
+    return { error: "Could not add student. Please try again." };
   }
-
-  revalidatePath("/admin/dashboard");
-  return student.id;
 }

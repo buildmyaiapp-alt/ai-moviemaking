@@ -14,13 +14,13 @@ export default function AddTrainerForm() {
 
   async function handleSubmit(formData: FormData) {
     setError(null);
-    try {
-      await addTrainer(formData);
-      formRef.current?.reset();
-      setOpen(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not add trainer");
+    const result = await addTrainer(formData);
+    if ("error" in result) {
+      setError(result.error);
+      return;
     }
+    formRef.current?.reset();
+    setOpen(false);
   }
 
   if (!open) {
