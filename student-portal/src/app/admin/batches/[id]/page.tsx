@@ -11,11 +11,18 @@ const inputClass =
 const buttonClass =
   "bg-yellow-400 text-black rounded-md px-3 py-2 text-sm font-medium hover:bg-yellow-300";
 
-function toLocalInputValue(date: Date | null) {
+function toLocalDateValue(date: Date | null) {
   if (!date) return "";
   const offset = date.getTimezoneOffset();
   const local = new Date(date.getTime() - offset * 60000);
-  return local.toISOString().slice(0, 16);
+  return local.toISOString().slice(0, 10);
+}
+
+function toLocalTimeValue(date: Date | null) {
+  if (!date) return "";
+  const offset = date.getTimezoneOffset();
+  const local = new Date(date.getTime() - offset * 60000);
+  return local.toISOString().slice(11, 16);
 }
 
 export default async function BatchDetailPage({
@@ -78,9 +85,15 @@ export default async function BatchDetailPage({
                 className={`sm:w-56 ${inputClass}`}
               />
               <input
-                name="scheduledAt"
-                type="datetime-local"
-                defaultValue={toLocalInputValue(s.scheduledAt)}
+                name="scheduledDate"
+                type="date"
+                defaultValue={toLocalDateValue(s.scheduledAt)}
+                className={inputClass}
+              />
+              <input
+                name="scheduledTime"
+                type="time"
+                defaultValue={toLocalTimeValue(s.scheduledAt)}
                 className={inputClass}
               />
               <input
