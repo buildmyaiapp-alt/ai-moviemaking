@@ -21,21 +21,42 @@ export async function updateRecording(formData: FormData) {
   revalidatePath("/admin/recordings");
 }
 
-export async function updatePrerequisite(formData: FormData) {
+export async function updatePrerequisiteInstructions(formData: FormData) {
   await requireAdmin();
   const batchId = String(formData.get("batchId"));
-  const prerequisiteUrl = String(formData.get("prerequisiteUrl") ?? "");
-  const prerequisitePasscode = String(formData.get("prerequisitePasscode") ?? "");
   const prerequisiteInstructions = String(formData.get("prerequisiteInstructions") ?? "");
 
   await prisma.batch.update({
     where: { id: batchId },
     data: {
-      prerequisiteUrl: prerequisiteUrl || null,
-      prerequisitePasscode: prerequisitePasscode || null,
       prerequisiteInstructions: prerequisiteInstructions || null,
     },
   });
+
+  revalidatePath("/admin/recordings");
+}
+
+export async function addPrerequisiteLink(formData: FormData) {
+  await requireAdmin();
+  const batchId = String(formData.get("batchId"));
+  const title = String(formData.get("title") ?? "").trim();
+  const url = String(formData.get("url") ?? "").trim();
+  const passcode = String(formData.get("passcode") ?? "");
+
+  if (!title || !url) throw new Error("Title and link are required");
+
+  await prisma.prerequisiteLink.create({
+    data: { batchId, title, url, passcode: passcode || null },
+  });
+
+  revalidatePath("/admin/recordings");
+}
+
+export async function deletePrerequisiteLink(formData: FormData) {
+  await requireAdmin();
+  const linkId = String(formData.get("linkId"));
+
+  await prisma.prerequisiteLink.delete({ where: { id: linkId } });
 
   revalidatePath("/admin/recordings");
 }

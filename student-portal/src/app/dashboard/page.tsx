@@ -43,7 +43,13 @@ export default async function DashboardPage({
   if (!session && !SKIP_LOGIN) redirect("/login");
 
   const include = {
-    batch: { include: { trainer: true, sessions: { orderBy: { classNumber: "asc" as const } } } },
+    batch: {
+      include: {
+        trainer: true,
+        sessions: { orderBy: { classNumber: "asc" as const } },
+        prerequisiteLinks: { orderBy: { createdAt: "asc" as const } },
+      },
+    },
     progress: { orderBy: { createdAt: "desc" as const } },
     payments: { orderBy: { paidAt: "desc" as const } },
     attendance: true,
@@ -250,33 +256,42 @@ export default async function DashboardPage({
             )}
           </section>
 
-          {(student.batch?.prerequisiteUrl || student.batch?.prerequisiteInstructions) && (
+          {((student.batch?.prerequisiteLinks.length ?? 0) > 0 ||
+            student.batch?.prerequisiteInstructions) && (
             <section
               id="prerequisite"
               className="bg-neutral-900 border border-yellow-400/40 rounded-2xl shadow-lg p-5 scroll-mt-4"
             >
               <div className="flex items-center gap-2 mb-3">
                 <PlayCircle className="text-yellow-400" size={20} />
-                <h2 className="font-semibold">Prerequisite — Watch Before Class 1</h2>
+                <h2 className="font-semibold">Prerequisite — Before Class 1</h2>
               </div>
               <p className="text-sm text-neutral-400 mb-3">
                 Please complete this before your first class.
               </p>
-              {student.batch.prerequisiteUrl && (
-                <a
-                  href={student.batch.prerequisiteUrl}
-                  target="_blank"
-                  className="text-yellow-400 underline text-sm inline-flex items-center gap-1 mb-2"
-                >
-                  <PlayCircle size={14} /> Watch the prerequisite recording
-                </a>
+              {(student.batch?.prerequisiteLinks.length ?? 0) > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                  {student.batch?.prerequisiteLinks.map((link) => (
+                    <a
+                      key={link.id}
+                      href={link.url}
+                      target="_blank"
+                      className="border border-neutral-800 rounded-xl p-3 flex flex-col gap-1 hover:border-yellow-400/40"
+                    >
+                      <span className="text-sm font-medium flex items-center gap-1">
+                        <PlayCircle size={14} className="text-yellow-400 shrink-0" />
+                        {link.title}
+                      </span>
+                      {link.passcode && (
+                        <span className="text-xs text-neutral-400">
+                          Passcode: {link.passcode}
+                        </span>
+                      )}
+                    </a>
+                  ))}
+                </div>
               )}
-              {student.batch.prerequisitePasscode && (
-                <p className="text-xs text-neutral-400 mb-2">
-                  Passcode: {student.batch.prerequisitePasscode}
-                </p>
-              )}
-              {student.batch.prerequisiteInstructions && (
+              {student.batch?.prerequisiteInstructions && (
                 <p className="text-sm text-neutral-300 whitespace-pre-line">
                   {student.batch.prerequisiteInstructions}
                 </p>

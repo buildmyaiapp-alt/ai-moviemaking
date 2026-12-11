@@ -40,12 +40,21 @@ model Batch {
   trainer   Admin?   @relation("BatchTrainer", fields: [trainerId], references: [id])
   createdAt DateTime @default(now())
 
-  prerequisiteUrl          String?
-  prerequisitePasscode     String?
   prerequisiteInstructions String?
 
   students Student[]
   sessions Session[]
+  prerequisiteLinks PrerequisiteLink[]
+}
+
+model PrerequisiteLink {
+  id        String   @id @default(cuid())
+  batchId   String
+  batch     Batch    @relation(fields: [batchId], references: [id])
+  title     String // e.g. "Install Claude Code", "Setup video"
+  url       String
+  passcode  String?
+  createdAt DateTime @default(now())
 }
 
 model Student {
