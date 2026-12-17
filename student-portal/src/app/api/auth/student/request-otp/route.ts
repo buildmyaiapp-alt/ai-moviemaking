@@ -27,11 +27,17 @@ export async function POST(req: NextRequest) {
   const code = generateCode();
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
-  await prisma.otpCode.create({
+  const otp = await prisma.otpCode.create({
     data: { studentId: student.id, code, expiresAt },
   });
 
-  await sendOtpWhatsapp(normalized, code);
+  try {
+    await sendOtpWhatsapp(normalized, code);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("WhatsApp OTP send failed:", message);
+    await prisma.otpCode.update({ where: { id: otp.id }, data: { sendError: message } });
+  }
 
   return NextResponse.json({
     ok: true,

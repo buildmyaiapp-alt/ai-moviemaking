@@ -156,5 +156,6 @@ model OtpCode {
   code      String
   expiresAt DateTime
   consumedAt DateTime?
+  sendError String? // set if the WhatsApp send failed, for debugging delivery issues
   createdAt DateTime @default(now())
 }
