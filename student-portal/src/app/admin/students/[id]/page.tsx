@@ -11,6 +11,7 @@ import {
   deleteCredential,
 } from "./actions";
 import { SubmitButton } from "@/components/submit-button";
+import { GenerateLoginCode } from "./generate-login-code";
 
 const STAGES = [
   "TOKEN_PAID",
@@ -54,6 +55,15 @@ export default async function StudentDetailPage({
         <h1 className="text-2xl font-semibold text-yellow-400">{student.name}</h1>
         <p className="text-sm text-neutral-400">{student.phone}</p>
       </div>
+
+      <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5 space-y-3">
+        <h2 className="font-medium text-yellow-400">Login code</h2>
+        <p className="text-sm text-neutral-400">
+          If the student isn't receiving the WhatsApp OTP, generate a code here and read it to
+          them directly.
+        </p>
+        <GenerateLoginCode studentId={student.id} buttonClass={buttonClass} />
+      </section>
 
       <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5 space-y-3">
         <h2 className="font-medium text-yellow-400">Stage</h2>

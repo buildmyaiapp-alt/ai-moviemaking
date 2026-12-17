@@ -3,6 +3,37 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-admin";
+import { sendOtpWhatsapp } from "@/lib/whatsapp";
+
+function generateCode() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+export async function generateLoginCode(
+  studentId: string,
+): Promise<{ code: string; expiresAt: string }> {
+  await requireAdmin();
+  const student = await prisma.student.findUniqueOrThrow({ where: { id: studentId } });
+
+  const code = generateCode();
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+  const otp = await prisma.otpCode.create({
+    data: { studentId: student.id, code, expiresAt },
+  });
+
+  try {
+    const result = await sendOtpWhatsapp(student.phone, code);
+    await prisma.otpCode.update({
+      where: { id: otp.id },
+      data: { sendError: `OK: ${JSON.stringify(result)}` },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    await prisma.otpCode.update({ where: { id: otp.id }, data: { sendError: message } });
+  }
+
+  return { code, expiresAt: expiresAt.toISOString() };
+}
 
 export async function updateQualification(formData: FormData) {
   await requireAdmin();
