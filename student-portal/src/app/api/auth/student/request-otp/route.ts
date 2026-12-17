@@ -32,7 +32,11 @@ export async function POST(req: NextRequest) {
   });
 
   try {
-    await sendOtpWhatsapp(normalized, code);
+    const result = await sendOtpWhatsapp(normalized, code);
+    await prisma.otpCode.update({
+      where: { id: otp.id },
+      data: { sendError: `OK: ${JSON.stringify(result)}` },
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("WhatsApp OTP send failed:", message);

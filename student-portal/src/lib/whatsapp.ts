@@ -46,10 +46,11 @@ export async function sendOtpWhatsapp(phone: string, code: string) {
     }),
   });
 
+  const body = await res.text();
+
   if (!res.ok) {
-    const body = await res.text();
     throw new Error(`WhatsApp send failed (${res.status}): ${body}`);
   }
 
-  return { ok: true, dev: false };
+  return { ok: true, dev: false, response: body };
 }
