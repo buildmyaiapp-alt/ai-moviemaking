@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { getStudentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getGoogleDriveEmbedUrl } from "@/lib/video";
 import Sidebar from "./sidebar";
 import Topbar from "./topbar";
 import LogoutButton from "./logout-button";
@@ -64,9 +63,7 @@ export default async function DashboardPage({
       ? await prisma.student.findUnique({ where: { id: as }, include })
       : await prisma.student.findFirst({ orderBy: { createdAt: "asc" }, include });
 
-  const courseLessons = await prisma.courseLesson.findMany({
-    orderBy: [{ order: "asc" }, { createdAt: "asc" }],
-  });
+  const courseLessonCount = await prisma.courseLesson.count();
 
   if (!student) {
     if (SKIP_LOGIN) {
@@ -305,69 +302,24 @@ export default async function DashboardPage({
             </section>
           )}
 
-          <section
-            id="recorded-course"
-            className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
+          <a
+            href="/dashboard/course"
+            className="block bg-neutral-900 border border-neutral-800 hover:border-yellow-400/40 rounded-2xl shadow-lg p-5 scroll-mt-4"
           >
-            <div className="flex items-center gap-2 mb-3">
-              <Layers className="text-yellow-400" size={20} />
-              <h2 className="font-semibold">Recorded Course</h2>
-            </div>
-            <p className="text-sm text-neutral-400 mb-3">
-              Self-paced AI-app-building course — watch these anytime, separate from your live
-              class recordings below.
-            </p>
-            {courseLessons.length === 0 ? (
-              <p className="text-sm text-neutral-400">No lessons added yet.</p>
-            ) : (
-              <div className="space-y-4">
-                {courseLessons.map((lesson) => {
-                  const embedUrl = getGoogleDriveEmbedUrl(lesson.videoUrl);
-                  return (
-                    <div
-                      key={lesson.id}
-                      className="border border-neutral-800 rounded-xl p-3 flex flex-col gap-2"
-                    >
-                      <span className="text-sm font-medium flex items-center gap-1">
-                        <PlayCircle size={14} className="text-yellow-400 shrink-0" />
-                        {lesson.order}. {lesson.title}
-                      </span>
-                      {lesson.description && (
-                        <span className="text-xs text-neutral-400">{lesson.description}</span>
-                      )}
-                      {embedUrl ? (
-                        <div className="relative aspect-video w-full max-w-sm rounded-lg overflow-hidden bg-black">
-                          <iframe
-                            src={embedUrl}
-                            allow="autoplay"
-                            allowFullScreen
-                            className="w-full h-full"
-                          />
-                          {/* Blocks clicks on Drive's own "open in new window" icon
-                              (top-right of its preview), which leads to a page with a
-                              download option. Fullscreen/play controls sit lower, unaffected. */}
-                          <div className="absolute top-0 right-0 w-14 h-10" />
-                        </div>
-                      ) : (
-                        <a
-                          href={lesson.videoUrl}
-                          target="_blank"
-                          className="text-yellow-400 underline text-sm inline-flex items-center gap-1"
-                        >
-                          <PlayCircle size={14} /> Watch
-                        </a>
-                      )}
-                      {lesson.passcode && (
-                        <span className="text-xs text-neutral-400">
-                          Passcode: {lesson.passcode}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Layers className="text-yellow-400" size={20} />
+                <div>
+                  <h2 className="font-semibold">Recorded Course</h2>
+                  <p className="text-sm text-neutral-400">
+                    Self-paced AI-app-building course — {courseLessonCount} lesson
+                    {courseLessonCount === 1 ? "" : "s"}. Open to browse and watch.
+                  </p>
+                </div>
               </div>
-            )}
-          </section>
+              <span className="text-yellow-400 text-sm shrink-0">Open →</span>
+            </div>
+          </a>
 
           <section
             id="recordings"
