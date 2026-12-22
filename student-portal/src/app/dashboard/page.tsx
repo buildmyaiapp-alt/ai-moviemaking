@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { getStudentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getGoogleDriveEmbedUrl } from "@/lib/video";
 import Sidebar from "./sidebar";
 import Topbar from "./topbar";
 import LogoutButton from "./logout-button";
@@ -319,28 +320,47 @@ export default async function DashboardPage({
             {courseLessons.length === 0 ? (
               <p className="text-sm text-neutral-400">No lessons added yet.</p>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {courseLessons.map((lesson) => (
-                  <a
-                    key={lesson.id}
-                    href={lesson.videoUrl}
-                    target="_blank"
-                    className="border border-neutral-800 rounded-xl p-3 flex flex-col gap-1 hover:border-yellow-400/40"
-                  >
-                    <span className="text-sm font-medium flex items-center gap-1">
-                      <PlayCircle size={14} className="text-yellow-400 shrink-0" />
-                      {lesson.order}. {lesson.title}
-                    </span>
-                    {lesson.description && (
-                      <span className="text-xs text-neutral-400">{lesson.description}</span>
-                    )}
-                    {lesson.passcode && (
-                      <span className="text-xs text-neutral-400">
-                        Passcode: {lesson.passcode}
+              <div className="space-y-4">
+                {courseLessons.map((lesson) => {
+                  const embedUrl = getGoogleDriveEmbedUrl(lesson.videoUrl);
+                  return (
+                    <div
+                      key={lesson.id}
+                      className="border border-neutral-800 rounded-xl p-3 flex flex-col gap-2"
+                    >
+                      <span className="text-sm font-medium flex items-center gap-1">
+                        <PlayCircle size={14} className="text-yellow-400 shrink-0" />
+                        {lesson.order}. {lesson.title}
                       </span>
-                    )}
-                  </a>
-                ))}
+                      {lesson.description && (
+                        <span className="text-xs text-neutral-400">{lesson.description}</span>
+                      )}
+                      {embedUrl ? (
+                        <div className="aspect-video w-full rounded-lg overflow-hidden bg-black">
+                          <iframe
+                            src={embedUrl}
+                            allow="autoplay"
+                            allowFullScreen
+                            className="w-full h-full"
+                          />
+                        </div>
+                      ) : (
+                        <a
+                          href={lesson.videoUrl}
+                          target="_blank"
+                          className="text-yellow-400 underline text-sm inline-flex items-center gap-1"
+                        >
+                          <PlayCircle size={14} /> Watch
+                        </a>
+                      )}
+                      {lesson.passcode && (
+                        <span className="text-xs text-neutral-400">
+                          Passcode: {lesson.passcode}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>

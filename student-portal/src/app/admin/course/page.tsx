@@ -25,6 +25,32 @@ export default async function CoursePage() {
         </p>
       </div>
 
+      <div className="bg-neutral-900 border border-yellow-400/30 rounded-xl p-4 text-sm text-neutral-300 space-y-1">
+        <p className="font-medium text-yellow-400">
+          Upload each video to Google Drive, then paste its share link below:
+        </p>
+        <ol className="list-decimal list-inside space-y-0.5 text-neutral-400">
+          <li>Upload the video file to your Google Drive.</li>
+          <li>
+            Right-click it → <span className="text-neutral-200">Share</span> → set access to
+            &quot;Anyone with the link&quot; (Viewer).
+          </li>
+          <li>
+            Click the gear/settings icon in the share dialog and{" "}
+            <span className="text-neutral-200">
+              uncheck &quot;Viewers and commenters can download, print, and copy&quot;
+            </span>{" "}
+            — this stops students from downloading the file.
+          </li>
+          <li>Copy the link and paste it in &quot;Video link&quot; below.</li>
+        </ol>
+        <p className="text-xs text-neutral-500 pt-1">
+          Students will see the video playing inline on the page, not as a downloadable file.
+          Nothing online is 100% copy-proof (screen recording is always possible), but this stops
+          casual downloading.
+        </p>
+      </div>
+
       <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5 space-y-3">
         <h2 className="font-medium text-yellow-400">Lessons</h2>
 
@@ -80,7 +106,7 @@ export default async function CoursePage() {
           />
           <input
             name="videoUrl"
-            placeholder="Video link"
+            placeholder="Google Drive share link"
             required
             className={`sm:col-span-2 ${inputClass}`}
           />
