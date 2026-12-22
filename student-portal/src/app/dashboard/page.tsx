@@ -336,7 +336,7 @@ export default async function DashboardPage({
                         <span className="text-xs text-neutral-400">{lesson.description}</span>
                       )}
                       {embedUrl ? (
-                        <div className="aspect-video w-full rounded-lg overflow-hidden bg-black">
+                        <div className="aspect-video w-full max-w-sm rounded-lg overflow-hidden bg-black">
                           <iframe
                             src={embedUrl}
                             allow="autoplay"
