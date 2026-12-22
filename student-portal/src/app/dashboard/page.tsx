@@ -10,6 +10,7 @@ import {
   Folder,
   ClipboardCheck,
   KeyRound,
+  Layers,
 } from "lucide-react";
 import { getStudentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -61,6 +62,10 @@ export default async function DashboardPage({
     : as
       ? await prisma.student.findUnique({ where: { id: as }, include })
       : await prisma.student.findFirst({ orderBy: { createdAt: "asc" }, include });
+
+  const courseLessons = await prisma.courseLesson.findMany({
+    orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+  });
 
   if (!student) {
     if (SKIP_LOGIN) {
@@ -298,6 +303,47 @@ export default async function DashboardPage({
               )}
             </section>
           )}
+
+          <section
+            id="recorded-course"
+            className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4"
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <Layers className="text-yellow-400" size={20} />
+              <h2 className="font-semibold">Recorded Course</h2>
+            </div>
+            <p className="text-sm text-neutral-400 mb-3">
+              Self-paced AI-app-building course — watch these anytime, separate from your live
+              class recordings below.
+            </p>
+            {courseLessons.length === 0 ? (
+              <p className="text-sm text-neutral-400">No lessons added yet.</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {courseLessons.map((lesson) => (
+                  <a
+                    key={lesson.id}
+                    href={lesson.videoUrl}
+                    target="_blank"
+                    className="border border-neutral-800 rounded-xl p-3 flex flex-col gap-1 hover:border-yellow-400/40"
+                  >
+                    <span className="text-sm font-medium flex items-center gap-1">
+                      <PlayCircle size={14} className="text-yellow-400 shrink-0" />
+                      {lesson.order}. {lesson.title}
+                    </span>
+                    {lesson.description && (
+                      <span className="text-xs text-neutral-400">{lesson.description}</span>
+                    )}
+                    {lesson.passcode && (
+                      <span className="text-xs text-neutral-400">
+                        Passcode: {lesson.passcode}
+                      </span>
+                    )}
+                  </a>
+                ))}
+              </div>
+            )}
+          </section>
 
           <section
             id="recordings"

@@ -149,6 +149,16 @@ model Progress {
   createdAt DateTime @default(now())
 }
 
+model CourseLesson {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  videoUrl    String
+  passcode    String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
 model OtpCode {
   id        String   @id @default(cuid())
   studentId String

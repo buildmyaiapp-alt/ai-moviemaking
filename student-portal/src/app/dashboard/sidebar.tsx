@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Sessions", href: "/dashboard#upcoming-sessions", icon: PlayCircle },
   { label: "Attendance", href: "/dashboard#attendance", icon: ClipboardCheck },
+  { label: "Recorded Course", href: "/dashboard#recorded-course", icon: Layers },
   { label: "Recordings", href: "/dashboard#recordings", icon: Video },
   { label: "Progress", href: "/dashboard#progress", icon: BarChart3 },
   { label: "Credentials", href: "/dashboard#credentials", icon: KeyRound },
