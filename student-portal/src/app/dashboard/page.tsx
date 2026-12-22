@@ -336,13 +336,17 @@ export default async function DashboardPage({
                         <span className="text-xs text-neutral-400">{lesson.description}</span>
                       )}
                       {embedUrl ? (
-                        <div className="aspect-video w-full max-w-sm rounded-lg overflow-hidden bg-black">
+                        <div className="relative aspect-video w-full max-w-sm rounded-lg overflow-hidden bg-black">
                           <iframe
                             src={embedUrl}
                             allow="autoplay"
                             allowFullScreen
                             className="w-full h-full"
                           />
+                          {/* Blocks clicks on Drive's own "open in new window" icon
+                              (top-right of its preview), which leads to a page with a
+                              download option. Fullscreen/play controls sit lower, unaffected. */}
+                          <div className="absolute top-0 right-0 w-14 h-10" />
                         </div>
                       ) : (
                         <a
