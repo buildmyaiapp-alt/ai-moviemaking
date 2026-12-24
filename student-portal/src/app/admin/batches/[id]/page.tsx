@@ -60,6 +60,28 @@ export default async function BatchDetailPage({
       </div>
 
       <section className="space-y-3">
+        <h2 className="font-medium text-yellow-400">Students ({batch.students.length})</h2>
+        <div className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg divide-y divide-neutral-800">
+          {batch.students
+            .slice()
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((s) => (
+              <Link
+                key={s.id}
+                href={`/admin/students/${s.id}`}
+                className="p-4 flex items-center justify-between hover:bg-neutral-800"
+              >
+                <span className="font-medium">{s.name}</span>
+                <span className="text-sm text-neutral-400">{s.phone}</span>
+              </Link>
+            ))}
+          {batch.students.length === 0 && (
+            <p className="p-4 text-sm text-neutral-400">No students in this batch yet.</p>
+          )}
+        </div>
+      </section>
+
+      <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-medium text-yellow-400">Classes ({batch.sessions.length})</h2>
           <Link href="/admin/recordings" className="text-sm text-yellow-400 underline">
