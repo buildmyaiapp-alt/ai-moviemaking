@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { setAttendance } from "./actions";
 
 type Status = "PRESENT" | "ABSENT" | null;
@@ -23,6 +23,18 @@ const LABELS: Record<string, string> = {
   ABSENT: "A",
 };
 
+// A write to the database can fail transiently (e.g. a dropped connection).
+// Retry a couple of times before telling the admin it didn't save — a single
+// blip shouldn't require them to notice and re-click.
+async function saveWithRetry(studentId: string, sessionId: string, next: Status) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const result = await setAttendance(studentId, sessionId, next);
+    if (result.ok) return true;
+    if (attempt < 2) await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+  }
+  return false;
+}
+
 export default function AttendanceCell({
   studentId,
   sessionId,
@@ -33,13 +45,25 @@ export default function AttendanceCell({
   initialStatus: Status;
 }) {
   const [status, setStatus] = useState<Status>(initialStatus);
-  const [, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   function handleClick() {
+    if (saving) return;
+    const previous = status;
     const next = NEXT[status === null ? "null" : status];
     setStatus(next);
-    startTransition(() => {
-      setAttendance(studentId, sessionId, next);
+    setFailed(false);
+    setSaving(true);
+
+    saveWithRetry(studentId, sessionId, next).then((ok) => {
+      setSaving(false);
+      if (!ok) {
+        // Roll back — it never reached the database, so the screen must not
+        // keep showing it as marked.
+        setStatus(previous);
+        setFailed(true);
+      }
     });
   }
 
@@ -49,10 +73,16 @@ export default function AttendanceCell({
     <button
       type="button"
       onClick={handleClick}
-      title="Click to cycle: not marked → present → absent"
-      className={`w-8 h-8 rounded-md text-xs font-semibold flex items-center justify-center transition-colors ${STYLES[key]}`}
+      title={
+        failed
+          ? "Didn't save — check your connection and click again"
+          : "Click to cycle: not marked → present → absent"
+      }
+      className={`w-8 h-8 rounded-md text-xs font-semibold flex items-center justify-center transition-colors ${
+        failed ? "bg-red-500/40 text-white border border-red-400 animate-pulse" : STYLES[key]
+      } ${saving ? "opacity-60" : ""}`}
     >
-      {LABELS[key]}
+      {failed ? "!" : LABELS[key]}
     </button>
   );
 }
