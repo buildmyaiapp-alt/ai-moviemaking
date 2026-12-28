@@ -12,7 +12,7 @@ import {
   KeyRound,
   Layers,
 } from "lucide-react";
-import { getStudentSession } from "@/lib/auth";
+import { getStudentSession, clearStudentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Sidebar from "./sidebar";
 import Topbar from "./topbar";
@@ -75,6 +75,11 @@ export default async function DashboardPage({
         </main>
       );
     }
+    redirect("/login");
+  }
+
+  if (session && student.accessBlocked) {
+    await clearStudentSession();
     redirect("/login");
   }
 

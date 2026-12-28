@@ -9,6 +9,7 @@ import {
   addProgress,
   addCredential,
   deleteCredential,
+  setAccessBlocked,
 } from "./actions";
 import { SubmitButton } from "@/components/submit-button";
 import { GenerateLoginCode } from "./generate-login-code";
@@ -51,9 +52,27 @@ export default async function StudentDetailPage({
 
   return (
     <main className="px-4 py-8 max-w-3xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-yellow-400">{student.name}</h1>
-        <p className="text-sm text-neutral-400">{student.phone}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-yellow-400">{student.name}</h1>
+          <p className="text-sm text-neutral-400">{student.phone}</p>
+          {student.accessBlocked && (
+            <p className="text-sm text-red-400 mt-1">Tool access blocked — can&apos;t log in</p>
+          )}
+        </div>
+        <form action={setAccessBlocked}>
+          <input type="hidden" name="studentId" value={student.id} />
+          <input type="hidden" name="blocked" value={student.accessBlocked ? "false" : "true"} />
+          <SubmitButton
+            className={
+              student.accessBlocked
+                ? buttonClass
+                : "bg-red-500/90 text-black rounded-md px-3 py-2 text-sm font-medium hover:bg-red-400"
+            }
+          >
+            {student.accessBlocked ? "Restore access" : "Remove tool access"}
+          </SubmitButton>
+        </form>
       </div>
 
       <section className="bg-neutral-900 border border-neutral-800 rounded-xl shadow-lg p-5 space-y-3">

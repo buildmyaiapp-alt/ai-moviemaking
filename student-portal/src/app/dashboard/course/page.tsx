@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getStudentSession } from "@/lib/auth";
+import { getStudentSession, clearStudentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getGoogleDriveEmbedUrl, getGoogleDriveThumbnailUrl } from "@/lib/video";
 import Sidebar from "../sidebar";
@@ -30,6 +30,11 @@ export default async function CoursePage({
         <p className="text-sm text-neutral-400">No student found.</p>
       </main>
     );
+  }
+
+  if (session && student.accessBlocked) {
+    await clearStudentSession();
+    redirect("/login");
   }
 
   const lessons = await prisma.courseLesson.findMany({

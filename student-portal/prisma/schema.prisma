@@ -63,6 +63,7 @@ model Student {
   phone     String   @unique
   email     String?
   stage     String @default("TOKEN_PAID")
+  accessBlocked Boolean @default(false)
 
   tokenPaidAt       DateTime?
   tokenAmount       Int       @default(999)

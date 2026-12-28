@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
 
   const normalized = normalizePhone(phone);
   const student = await prisma.student.findUnique({ where: { phone: normalized } });
-  if (!student) {
+  if (!student || student.accessBlocked) {
     return NextResponse.json({ error: "Invalid phone or code" }, { status: 401 });
   }
 

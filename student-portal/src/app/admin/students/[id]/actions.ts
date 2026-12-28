@@ -35,6 +35,16 @@ export async function generateLoginCode(
   return { code, expiresAt: expiresAt.toISOString() };
 }
 
+export async function setAccessBlocked(formData: FormData) {
+  await requireAdmin();
+  const studentId = String(formData.get("studentId"));
+  const blocked = String(formData.get("blocked")) === "true";
+
+  await prisma.student.update({ where: { id: studentId }, data: { accessBlocked: blocked } });
+
+  revalidatePath(`/admin/students/${studentId}`);
+}
+
 export async function updateQualification(formData: FormData) {
   await requireAdmin();
   const studentId = String(formData.get("studentId"));

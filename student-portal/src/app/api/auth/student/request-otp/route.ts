@@ -16,8 +16,8 @@ export async function POST(req: NextRequest) {
   const normalized = normalizePhone(phone);
   const student = await prisma.student.findUnique({ where: { phone: normalized } });
 
-  if (!student) {
-    // Don't reveal whether a number is enrolled.
+  if (!student || student.accessBlocked) {
+    // Don't reveal whether a number is enrolled or blocked.
     return NextResponse.json({
       ok: true,
       message: "If this number is enrolled, a code has been sent on WhatsApp.",
