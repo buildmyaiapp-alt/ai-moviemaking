@@ -65,6 +65,9 @@ model Student {
   stage     String @default("TOKEN_PAID")
   accessBlocked Boolean @default(false)
 
+  recordedCourseAccess    Boolean @default(false)
+  recordedCoursePaymentId String? @unique
+
   tokenPaidAt       DateTime?
   tokenAmount       Int       @default(999)
   qualificationCallAt DateTime?
