@@ -89,6 +89,18 @@ export default async function CoursePage({
                   Reach out to the BuildMy Ai Freedom team directly for any questions about the
                   course.
                 </p>
+                <p className="text-sm text-neutral-300 mt-2">
+                  📞{" "}
+                  <a href="tel:+919109637004" className="hover:text-yellow-400">
+                    +91 91096 37004
+                  </a>
+                </p>
+                <p className="text-sm text-neutral-300">
+                  ✉️{" "}
+                  <a href="mailto:buildmyaiapp@gmail.com" className="hover:text-yellow-400">
+                    buildmyaiapp@gmail.com
+                  </a>
+                </p>
               </div>
             </section>
           )}
