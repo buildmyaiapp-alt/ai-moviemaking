@@ -83,6 +83,13 @@ export default async function DashboardPage({
     redirect("/login");
   }
 
+  // Recorded-course-only buyers have no batch — send them straight to the
+  // course page instead of this live-batch overview, which has nothing for
+  // them to see.
+  if (student.recordedCourseAccess && !student.batchId) {
+    redirect("/dashboard/course");
+  }
+
   const now = new Date();
   const classes = student.batch?.sessions ?? [];
   const upcoming = classes.filter((s) => s.scheduledAt && s.scheduledAt >= now);

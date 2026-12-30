@@ -23,7 +23,16 @@ const NAV_ITEMS = [
   { label: "Support", href: "/dashboard#support", icon: Headphones },
 ];
 
-export default function Sidebar() {
+// Students who only bought the recorded course (no live batch) get a
+// stripped-down menu — there's no batch data for sessions, attendance,
+// recordings, progress or credentials to show them.
+const RECORDED_COURSE_ONLY_NAV_ITEMS = [
+  { label: "Recorded Course", href: "/dashboard/course", icon: Layers },
+  { label: "Support", href: "/dashboard/course#support", icon: Headphones },
+];
+
+export default function Sidebar({ recordedCourseOnly = false }: { recordedCourseOnly?: boolean }) {
+  const items = recordedCourseOnly ? RECORDED_COURSE_ONLY_NAV_ITEMS : NAV_ITEMS;
   return (
     <aside className="hidden md:flex w-64 shrink-0 flex-col bg-neutral-950 border-r border-neutral-800 px-4 py-6">
       <div className="flex flex-col items-center text-center mb-8">
@@ -39,7 +48,7 @@ export default function Sidebar() {
       </div>
 
       <nav className="flex-1 space-y-1">
-        {NAV_ITEMS.map(({ label, href, icon: Icon }, i) => (
+        {items.map(({ label, href, icon: Icon }, i) => (
           <Link
             key={label}
             href={href}

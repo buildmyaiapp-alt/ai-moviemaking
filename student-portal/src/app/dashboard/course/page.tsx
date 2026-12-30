@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getStudentSession, clearStudentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -52,9 +53,11 @@ export default async function CoursePage({
     rawUrl: lesson.videoUrl,
   }));
 
+  const recordedCourseOnly = student.recordedCourseAccess && !student.batchId;
+
   return (
     <div className="min-h-screen flex bg-black">
-      <Sidebar />
+      <Sidebar recordedCourseOnly={recordedCourseOnly} />
       <div className="flex-1 min-w-0">
         <Topbar studentName={student.name} />
         <main className="px-4 md:px-6 pb-10 space-y-6">
@@ -67,6 +70,28 @@ export default async function CoursePage({
           </div>
 
           <CourseGrid items={items} />
+
+          {recordedCourseOnly && (
+            <section
+              id="support"
+              className="bg-neutral-900 border border-neutral-800 rounded-2xl shadow-lg p-5 scroll-mt-4 flex items-center gap-4"
+            >
+              <Image
+                src="/logo.jpg"
+                alt="BuildMy Ai Freedom"
+                width={40}
+                height={40}
+                className="rounded-full"
+              />
+              <div>
+                <h2 className="font-semibold">Need help?</h2>
+                <p className="text-sm text-neutral-400">
+                  Reach out to the BuildMy Ai Freedom team directly for any questions about the
+                  course.
+                </p>
+              </div>
+            </section>
+          )}
         </main>
       </div>
     </div>
